@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FO015-0709-INO | Autoinspecciones de Inocuidad - APC Planta Cereales</title>
+  <!-- Librerías CDN para gráficos y exportación directa a PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-light: #1b3f6e;
+      --blue-accent: #1d63b8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-dark: #475569;
+      --text: #0f172a;
+      --muted: #475569;
+      --critica-bg: #fee2e2;
+      --critica-txt: #991b1b;
+      --mayor-bg: #ffedd5;
+      --mayor-txt: #9a3412;
+      --menor-bg: #fef9c3;
+      --menor-txt: #854d0e;
+      --conforme-bg: #dcfce7;
+      --conforme-txt: #166534;
+      --na-bg: #f1f5f9;
+      --na-txt: #475569;
+      --sobresaliente: #15803d;
+      --bueno: #2563eb;
+      --regular: #d97706;
+      --deficiente: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    /* BARRA SUPERIOR DE NAVEGACIÓN */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: #fff;
+      color: var(--navy);
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      border-left: 4px solid #e11d48;
+    }
+    .brand-title h1 { font-size: 16px; font-weight: 700; }
+    .brand-title span { font-size: 12px; opacity: 0.85; display: block; }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.22); }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(15,23,42,0.35);
+      color: #fff;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fbbf24;
+      display: inline-block;
+    }
+    .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    /* BARRA FLOTANTE DE INDICADORES EN TIEMPO REAL (MODO CARGA) */
+    .live-kpi-bar {
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 58px;
+      z-index: 90;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+    }
+    .kpi-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.critica { background: var(--critica-bg); color: var(--critica-txt); border-color: #fca5a5; }
+    .chip.mayor { background: var(--mayor-bg); color: var(--mayor-txt); border-color: #fdba74; }
+    .chip.menor { background: var(--menor-bg); color: var(--menor-txt); border-color: #fde047; }
+    .chip.conforme { background: var(--conforme-bg); color: var(--conforme-txt); border-color: #86efac; }
+    .score-badge-lg {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      background: var(--sobresaliente);
+    }
+
+    /* CONTENEDORES PRINCIPALES */
+    .container {
+      max-width: 1420px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    /* GUÍA PASO A PASO DE LLENADO */
+    .step-guide-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-left: 5px solid var(--blue-accent);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .step-guide-box summary {
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      list-style: none;
+    }
+    .step-guide-box summary::-webkit-details-marker { display: none; }
+    .step-guide-box summary::after {
+      content: "Mostrar / Ocultar pasos ▾";
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-accent);
+      background: #fff;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid #93c5fd;
+    }
+    .step-guide-content {
+      background: #ffffff;
+      border-top: 1px solid #bfdbfe;
+      padding: 14px 20px 16px 34px;
+    }
+    .step-guide-list {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+    .step-guide-list li {
+      padding-left: 4px;
+    }
+    .step-guide-list strong {
+      color: var(--navy);
+    }
+
+    /* BOTONES */
+    .btn {
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--blue-accent); color: #fff; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-dark); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* ENCABEZADO OFICIAL EXCEL FO015-0709-INO */
+    .fo-header-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr 270px;
+      border: 2px solid #1e293b;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+    .fo-logo-box {
+      border-right: 1px solid #1e293b;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .polar-emblem {
+      font-weight: 900;
+      font-size: 17px;
+      color: var(--navy);
+      letter-spacing: 0.5px;
+      border-bottom: 3px solid #e11d48;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+    }
+    .polar-sub { font-size: 11px; font-weight: 700; color: #475569; }
+    .fo-title-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      padding: 14px;
+      letter-spacing: 0.6px;
+    }
+    .fo-code-box {
+      border-left: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .fo-code-row {
+      padding: 7px 10px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+    }
+    .fo-code-row:last-child { border-bottom: none; flex: 1; }
+
+    /* DATOS GENERALES DE LA INSPECCIÓN */
+    .fo-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+      border: 1.5px solid #1e293b;
+      padding: 14px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+    .field-group {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .field-group label {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #1e293b;
+    }
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field-group input:focus, .field-group select:focus {
+      outline: 2px solid var(--blue-accent);
+      border-color: var(--blue-accent);
+    }
+
+    /* BARRA DE HERRAMIENTAS DEL CHECKLIST */
+    .checklist-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .floor-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .floor-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      cursor: pointer;
+    }
+
+    /* TABLA EXCEL DE LINEAMIENTOS */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1.5px solid #1e293b;
+      background: #fff;
+    }
+    table.fo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.fo-table th, table.fo-table td {
+      border: 1px solid #64748b;
+      padding: 7px 8px;
+      vertical-align: top;
+    }
+    table.fo-table thead th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .sec-banner td {
+      background: #1e3a5f !important;
+      color: #fff !important;
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 8px 10px !important;
+    }
+    .subcat-cell {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+      width: 160px;
+      vertical-align: middle !important;
+      text-align: center;
+    }
+    .num-cell {
+      width: 38px;
+      text-align: center;
+      font-weight: 800;
+      background: #f8fafc;
+      vertical-align: middle !important;
+    }
+    .question-cell {
+      min-width: 280px;
+      line-height: 1.45;
+    }
+    .eval-select {
+      width: 118px;
+      padding: 5px 6px;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .eval-select.val-Conforme { background: var(--conforme-bg); color: var(--conforme-txt); border-color: #22c55e; }
+    .eval-select.val-Menor { background: var(--menor-bg); color: var(--menor-txt); border-color: #eab308; }
+    .eval-select.val-Mayor { background: var(--mayor-bg); color: var(--mayor-txt); border-color: #f97316; }
+    .eval-select.val-Crítica { background: var(--critica-bg); color: var(--critica-txt); border-color: #ef4444; }
+    .eval-select.val-NA { background: var(--na-bg); color: var(--na-txt); }
+
+    .calif-cell {
+      width: 55px;
+      text-align: center;
+      font-weight: 800;
+      vertical-align: middle !important;
+      font-size: 13px;
+    }
+    .obs-box {
+      min-width: 210px;
+    }
+    .obs-textarea {
+      width: 100%;
+      min-height: 44px;
+      resize: vertical;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .photo-uploader {
+      margin-top: 6px;
+      padding: 6px;
+      border-radius: 5px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+    .photo-uploader.non-compliant {
+      background: #fff1f2;
+      border: 1.5px dashed #e11d48;
+    }
+    .photo-btn-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      padding: 3px 8px;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+    }
+    .photo-uploader.non-compliant .photo-btn-label {
+      color: #be123c;
+      border-color: #fb7185;
+    }
+    .thumbs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .thumb-item {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #64748b;
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+    .thumb-del {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      background: rgba(220,38,38,0.9);
+      color: #fff;
+      border: none;
+      width: 17px;
+      height: 17px;
+      font-size: 11px;
+      line-height: 17px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    /* RESUMEN INFERIOR DEL FORMULARIO (FILAS 68-90 EXCEL) */
+    .bottom-summary-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      margin-top: 16px;
+    }
+    @media (max-width: 980px) {
+      .fo-header-grid { grid-template-columns: 1fr; }
+      .fo-meta-grid { grid-template-columns: 1fr; }
+      .bottom-summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .escala-row-def { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .escala-row-reg { background: #fef3c7; color: #92400e; font-weight: 700; }
+    .escala-row-bue { background: #dbeafe; color: #1e40af; font-weight: 700; }
+    .escala-row-sob { background: #dcfce7; color: #166534; font-weight: 700; }
+
+    /* DASHBOARD E HISTÓRICO 2026-2027 */
+    .kpi-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-card .lbl { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-card .val { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .kpi-card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .hist-table th {
+      background: var(--navy);
+      color: #fff;
+      font-size: 11.5px;
+      padding: 7px 6px;
+      text-align: center;
+      border: 1px solid #475569;
+    }
+    .hist-table td {
+      font-size: 12px;
+      padding: 6px;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+    .hist-table td.area-col { text-align: left; font-weight: 700; white-space: nowrap; }
+    .cell-sob { background: #dcfce7; color: #166534; font-weight: 800; }
+    .cell-bue { background: #dbeafe; color: #1e40af; font-weight: 800; }
+    .cell-reg { background: #fef3c7; color: #92400e; font-weight: 800; }
+    .cell-def { background: #fee2e2; color: #991b1b; font-weight: 800; }
+
+    /* HOJA ENTREGABLE PDF (FORMATO OFICIAL IMPRIMIBLE) */
+    #pdf-deliverable-sheet {
+      background: #fff;
+      color: #000;
+      padding: 18px;
+      border: 1px solid #94a3b8;
+      max-width: 1060px;
+      margin: 0 auto;
+      font-size: 11px;
+    }
+    #pdf-deliverable-sheet.wide-pdf {
+      max-width: 1360px;
+      font-size: 9.8px;
+    }
+    #pdf-deliverable-sheet table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    #pdf-deliverable-sheet th, #pdf-deliverable-sheet td {
+      border: 1px solid #1e293b;
+      padding: 4px 6px;
+      font-size: inherit;
+    }
+    .pdf-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .pdf-finding-card {
+      border: 1px solid #1e293b;
+      border-radius: 4px;
+      padding: 8px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .pdf-finding-imgs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pdf-finding-imgs img {
+      max-width: 190px;
+      max-height: 145px;
+      object-fit: contain;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+    }
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 32px;
+      padding-top: 16px;
+      page-break-inside: avoid;
+    }
+    .sig-line {
+      border-top: 1.5px solid #0f172a;
+      text-align: center;
+      padding-top: 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 8px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    /* ESTILOS DE IMPRESIÓN / PDF VECTORIAL */
+    @media print {
+      body { background: #fff; }
+      .topbar, .live-kpi-bar, .no-print { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .view-section { display: none !important; }
+      #view-pdf { display: block !important; }
+      #pdf-deliverable-sheet, #pdf-deliverable-sheet.wide-pdf {
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      tr, .pdf-finding-card, .signatures-grid {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      @page { size: A4 portrait; margin: 9mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">FO015-0709-INO</div>
+      <div class="brand-title">
+        <h1>Autoinspecciones de Inocuidad — APC Planta Cereales</h1>
+        <span>Versión 2 | Fecha de actualización: 21/10/2026 | Ejercicio 2026–2027</span>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('form')" id="tabbtn-form">1. Cargar Inspección</button>
+      <button class="tab-btn" onclick="switchTab('pdf')" id="tabbtn-pdf">2. Entregable PDF (FO015)</button>
+      <button class="tab-btn" onclick="switchTab('dashboard')" id="tabbtn-dashboard">3. Indicadores e Histórico</button>
+      <button class="tab-btn" onclick="switchTab('history')" id="tabbtn-history">4. Historial Guardado (<span id="nav-count">0</span>)</button>
+      <button class="cloud-pill" onclick="openCloudModal()" title="Configurar base de datos en tiempo real multiusuario">
+        <span class="dot" id="cloud-dot"></span>
+        <span id="cloud-status-txt">Modo Local (Configurar Nube)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BARRA EN VIVO DE INDICADORES DEL FORMULARIO ACTUAL -->
+  <div class="live-kpi-bar no-print" id="live-bar">
+    <div class="kpi-chips">
+      <span style="font-weight:800; color:var(--navy);">Resumen en Tiempo Real:</span>
+      <span class="score-badge-lg" id="live-pct-badge">100.00% — Sobresaliente</span>
+      <span class="chip critica">Críticas (50): <strong id="live-crit">0</strong></span>
+      <span class="chip mayor">Mayores (5): <strong id="live-may">0</strong></span>
+      <span class="chip menor">Menores (1): <strong id="live-men">0</strong></span>
+      <span class="chip conforme">Conformes (0): <strong id="live-conf">0</strong></span>
+      <span class="chip">Fotos: <strong id="live-photos">0</strong></span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="openCriteriaModal()">Criterios y Ejemplos</button>
+      <button class="btn btn-success btn-sm" onclick="saveCurrentInspection()">Guardar Inspección</button>
+      <button class="btn btn-primary btn-sm" onclick="previewAndGoPDF()">Generar Entregable PDF</button>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- =========================================================
+         VISTA 1: CARGA DE INSPECCIÓN (FO015-0709-INO)
+         ========================================================= -->
+    <section id="view-form" class="view-section active">
+
+      <!-- LISTA PASO A PASO DE CÓMO LLENAR EL FORMATO -->
+      <details class="step-guide-box no-print" open>
+        <summary>Guía rápida paso a paso: ¿Cómo llenar el formato FO015-0709-INO?</summary>
+        <div class="step-guide-content">
+          <ol class="step-guide-list">
+            <li><strong>Verifique el modo de guardado:</strong> En la esquina superior derecha confirme si trabaja en <em>Modo Local</em> o con <em>Nube Activa</em> (sincronización en tiempo real para que cualquier usuario consulte el historial e indicadores desde cualquier sitio).</li>
+            <li><strong>Complete los datos generales del encabezado:</strong> Confirme <em>Nombre de la Planta</em> y <em>Dirección</em>, seleccione obligatoriamente el <strong>Área de Inspección</strong> en la lista desplegable (13 áreas oficiales) y registre <em>Verificadores</em>, <em>Supervisor del área</em>, <em>N° Evaluación</em> y <em>Fecha de inspección</em>.</li>
+            <li><strong>Seleccione los Niveles / Pisos evaluados:</strong> <strong>P1 (Principal)</strong> permanece activo por defecto; marque adicionalmente <strong>P2</strong>, <strong>P3</strong> y/o <strong>Azotea</strong> cuando el área inspeccionada abarque esos niveles.</li>
+            <li><strong>Evalúe los 46 lineamientos sanitarios:</strong> Asigne en cada fila la clasificación correspondiente: <strong>Conforme (0)</strong>, <strong>Menor (1)</strong>, <strong>Mayor (5)</strong>, <strong>Crítica (50)</strong> o <strong>No Aplica (-)</strong>. Puede pulsar <em>"Marcar Niveles Activos Conforme"</em> como base rápida y modificar únicamente los puntos con hallazgos o los que no apliquen (consulte el botón <em>"Criterios y Ejemplos"</em> si requiere apoyo).</li>
+            <li><strong>Documente los hallazgos y cargue fotografías:</strong> En todo punto <strong>No Conforme</strong> (<em>Menor</em>, <em>Mayor</em> o <em>Crítica</em>), redacte el detalle en <em>Observaciones</em> y haga clic en <strong>+ Cargar Foto del Hallazgo</strong> para adjuntar una o varias evidencias desde su cámara o galería.</li>
+            <li><strong>Revise los indicadores en tiempo real:</strong> Verifique en la barra superior flotante y al final de la tabla el conteo automático por nivel (<em>P1, P2, P3, Azotea</em>), el <strong>Porcentaje de cumplimiento</strong> y la calificación obtenida (<em>Sobresaliente &gt; 95%</em>, <em>Bueno 85–95%</em>, <em>Regular &gt; 70 y &lt; 85%</em>, <em>Deficiente 0–70%</em>).</li>
+            <li><strong>Guarde y genere el entregable en PDF:</strong> Pulse <strong>Guardar Inspección</strong> para almacenarla en el historial y actualizar las matrices del ejercicio 2026–2027, o pulse <strong>Generar Entregable PDF</strong> para descargar/imprimir de inmediato el informe codificado <code>FO015-0709-INO</code> con su anexo fotográfico y bloque de firmas.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- ENCABEZADO NORMATIVO IDÉNTICO AL EXCEL -->
+      <div class="fo-header-grid">
+        <div class="fo-logo-box">
+          <div class="polar-emblem">EMPRESAS POLAR</div>
+          <div class="polar-sub">Alimentos Polar Comercial<br>APC Planta Cereales</div>
+        </div>
+        <div class="fo-title-box">
+          AUTOINSPECCIONES DE INOCUIDAD
+        </div>
+        <div class="fo-code-box">
+          <div class="fo-code-row">Código: FO015-0709-INO</div>
+          <div class="fo-code-row">Versión: 2</div>
+          <div class="fo-code-row">Fecha de actualización: 21/10/2026</div>
+        </div>
+      </div>
+
+      <!-- METADATOS DE CABECERA -->
+      <div class="fo-meta-grid">
+        <div class="field-group">
+          <label for="f-planta">Nombre de la Planta:</label>
+          <input type="text" id="f-planta" value="APC Planta Cereales" />
+        </div>
+        <div class="field-group">
+          <label for="f-verificadores">Verificadores:</label>
+          <input type="text" id="f-verificadores" list="list-verificadores" placeholder="Ej. Yilson Ramirez, Maria Vitas..." />
+          <datalist id="list-verificadores">
+            <option value="Yilson Ramirez"></option>
+            <option value="Maria Vitas"></option>
+            <option value="Leymar Mijares"></option>
+            <option value="Ciro Zavala"></option>
+            <option value="Excy Guzman"></option>
+            <option value="Gabriel Cordero"></option>
+          </datalist>
+        </div>
+
+        <div class="field-group">
+          <label for="f-direccion">Dirección:</label>
+          <input type="text" id="f-direccion" value="Avenida Domingo Olavarría c/c la avenida Ernesto Branger Zona Industrial Sur" />
+        </div>
+        <div class="field-group">
+          <label for="f-supervisor">Supervisor del área:</label>
+          <input type="text" id="f-supervisor" list="list-supervisores" placeholder="Nombre del responsable / supervisor" />
+          <datalist id="list-supervisores">
+            <option value="David Arias"></option>
+            <option value="Carlos Molina"></option>
+            <option value="Ricardo Valerio"></option>
+            <option value="José Tovar / Silvia Méndez"></option>
+            <option value="Teófilo López"></option>
+          </datalist>
+        </div>
+
+        <div class="field-group">
+          <label for="f-area">Área de Inspección: *</label>
+          <select id="f-area" onchange="onAreaChange()">
+            <option value="">-- Seleccione el Área de Inspección --</option>
+            <optgroup label="Planta 1">
+              <option value="PLANTA 1 EMPAQUE">PLANTA 1 EMPAQUE</option>
+              <option value="PLANTA 1 PROCESO">PLANTA 1 PROCESO</option>
+              <option value="SILOS">SILOS</option>
+            </optgroup>
+            <optgroup label="Planta 2">
+              <option value="MACROINGREDIENTES">MACROINGREDIENTES</option>
+              <option value="EMP ACHOCOLATADOS">EMP ACHOCOLATADOS</option>
+              <option value="PLANTA 2 PROCESO">PLANTA 2 PROCESO</option>
+            </optgroup>
+            <optgroup label="Almacenes Productivos">
+              <option value="ALMACÉN DE COMBOS">ALMACÉN DE COMBOS</option>
+              <option value="ALMACÉN INTERMEDIO">ALMACÉN INTERMEDIO</option>
+              <option value="CUARTO DE PESADAS (PREMIX)">CUARTO DE PESADAS (PREMIX)</option>
+            </optgroup>
+            <optgroup label="Almacenes Logística">
+              <option value="ALMACÉN MP">ALMACÉN MP</option>
+              <option value="ALMACÉN ME">ALMACÉN ME</option>
+              <option value="ALMACÉN PT">ALMACÉN PT</option>
+              <option value="ALMACÉN DE AVENA">ALMACÉN DE AVENA</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="f-num-eval">N° Evaluación:</label>
+          <input type="text" id="f-num-eval" value="1" />
+        </div>
+
+        <div class="field-group">
+          <label for="f-fecha">Fecha de inspección: *</label>
+          <input type="date" id="f-fecha" />
+        </div>
+        <div class="field-group">
+          <label>Macro-Área Histórico:</label>
+          <input type="text" id="f-macro-preview" readonly style="background:#f1f5f9; font-weight:700; color:var(--navy);" value="Seleccione un área..." />
+        </div>
+      </div>
+
+      <!-- CONTROLES DE PISOS (P1, P2, P3, Azotea) Y ACCIONES RÁPIDAS -->
+      <div class="checklist-toolbar">
+        <div class="floor-toggles">
+          <span>Niveles / Pisos evaluados (columnas Excel):</span>
+          <label><input type="checkbox" checked disabled /> P1 (Principal)</label>
+          <label><input type="checkbox" id="chk-P2" onchange="toggleFloor('P2', this.checked)" /> P2</label>
+          <label><input type="checkbox" id="chk-P3" onchange="toggleFloor('P3', this.checked)" /> P3</label>
+          <label><input type="checkbox" id="chk-Azotea" onchange="toggleFloor('Azotea', this.checked)" /> Azotea</label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="bulkSet('Conforme')">Marcar Niveles Activos Conforme</button>
+          <button class="btn btn-outline btn-sm" onclick="resetNewForm()">Nueva Inspección en Blanco</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="editing-id" value="" />
+
+      <!-- TABLA DE LOS 46 LINEAMIENTOS -->
+      <div class="table-responsive">
+        <table class="fo-table" id="checklist-table">
+          <thead id="checklist-thead"></thead>
+          <tbody id="checklist-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- RESUMEN FINAL IDÉNTICO A FILAS 68-90 DE FO015-0709-INO -->
+      <div class="bottom-summary-grid">
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin-bottom:10px; color:var(--navy); font-size:15px;">Total por Nivel y Porcentaje de Cumplimiento (FO015-0709-INO)</h3>
+          <div class="table-responsive" style="margin-bottom:14px;">
+            <table class="fo-table" id="summary-floors-table"></table>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; align-items:start;">
+            <table class="fo-table">
+              <thead>
+                <tr><th colspan="2">Porcentaje de Cumplimiento</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-size:20px; font-weight:900; text-align:center;" id="sum-pct-cell">100.00%</td>
+                  <td style="font-size:16px; font-weight:800; text-align:center;" id="sum-label-cell">Sobresaliente</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="fo-table">
+              <thead>
+                <tr><th colspan="2">Escala Oficial FO015-0709-INO</th></tr>
+              </thead>
+              <tbody>
+                <tr class="escala-row-def"><td>Deficiente</td><td>0 a 70</td></tr>
+                <tr class="escala-row-reg"><td>Regular</td><td>&gt; 70 y &lt; 85</td></tr>
+                <tr class="escala-row-bue"><td>Bueno</td><td>&ge; 85 y &le; 95</td></tr>
+                <tr class="escala-row-sob"><td>Sobresaliente</td><td>&gt; 95</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin-bottom:10px; color:var(--navy); font-size:15px;">Total de Hallazgos y Distribución</h3>
+          <div style="display:grid; grid-template-columns: 190px 1fr; gap:12px; align-items:center;">
+            <table class="fo-table">
+              <thead>
+                <tr><th>Clasificación</th><th>Cantidad</th></tr>
+              </thead>
+              <tbody>
+                <tr style="background:var(--critica-bg); color:var(--critica-txt); font-weight:700;">
+                  <td>Crítica</td><td style="text-align:center;" id="tot-crit">0</td>
+                </tr>
+                <tr style="background:var(--mayor-bg); color:var(--mayor-txt); font-weight:700;">
+                  <td>Mayor</td><td style="text-align:center;" id="tot-may">0</td>
+                </tr>
+                <tr style="background:var(--menor-bg); color:var(--menor-txt); font-weight:700;">
+                  <td>Menor</td><td style="text-align:center;" id="tot-men">0</td>
+                </tr>
+                <tr style="background:var(--conforme-bg); color:var(--conforme-txt); font-weight:700;">
+                  <td>Conforme</td><td style="text-align:center;" id="tot-conf">0</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="height:200px; position:relative;">
+              <canvas id="formPieChart"></canvas>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="saveCurrentInspection()">Guardar Inspección en Historial</button>
+            <button class="btn btn-primary" onclick="previewAndGoPDF()">Ver y Descargar PDF Oficial</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 2: ENTREGABLE PDF OFICIAL (FO015-0709-INO)
+         ========================================================= -->
+    <section id="view-pdf" class="view-section">
+      <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:16px; color:var(--navy);">Vista Previa Oficial del Entregable — Código: FO015-0709-INO</h2>
+          <p style="font-size:12.5px; color:var(--muted);">Incluye codificación vigente, matriz completa de resultados, indicadores y evidencia fotográfica de hallazgos no conformes.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="switchTab('form')">Volver a Edición</button>
+          <button class="btn btn-success" onclick="downloadDirectPDF()">Descargar Archivo .PDF</button>
+          <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF Nítido</button>
+        </div>
+      </div>
+
+      <div id="pdf-deliverable-sheet">
+        <!-- Se renderiza dinámicamente con formato exacto FO015-0709-INO -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 3: INDICADORES EN TIEMPO REAL E HISTÓRICO 2026-2027
+         ========================================================= -->
+    <section id="view-dashboard" class="view-section">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="font-size:18px; color:var(--navy);">HISTÓRICO DE INSPECCIONES SANITARIAS — APC CEREALES</h2>
+          <p style="font-size:13px; color:var(--muted);">Actualización automática en tiempo real por Área y Macro-Área | Meta Corporativa: <strong>85.0%</strong></p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:700; font-size:13px;">Ejercicio Fiscal:</label>
+          <select id="dash-ejercicio" onchange="renderDashboard()" style="padding:7px 10px; border-radius:6px; border:1px solid #94a3b8; font-weight:700;">
+            <option value="2026-2027">Ejercicio 2026 - 2027 (Oct 2026 - Sep 2027)</option>
+            <option value="2025-2026">Ejercicio 2025 - 2026 (Oct 2025 - Sep 2026)</option>
+            <option value="ALL">Todos los registros</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="exportHistoricalCSV()">Exportar Matriz CSV / Excel</button>
+        </div>
+      </div>
+
+      <!-- TARJETAS KPI -->
+      <div class="kpi-cards-grid">
+        <div class="kpi-card">
+          <div class="lbl">% Cumplimiento Acumulado Planta</div>
+          <div class="val" id="kpi-global-pct">—</div>
+          <div class="sub" id="kpi-global-calif">Meta mínima: 85.0%</div>
+        </div>
+        <div class="kpi-card" style="border-left-color:#15803d;">
+          <div class="lbl">Inspecciones Ejecutadas</div>
+          <div class="val" id="kpi-total-insp">0</div>
+          <div class="sub" id="kpi-areas-cov">0 de 13 áreas evaluadas</div>
+        </div>
+        <div class="kpi-card" style="border-left-color:#dc2626;">
+          <div class="lbl">Hallazgos No Conformes</div>
+          <div class="val" id="kpi-total-nc">0</div>
+          <div class="sub" id="kpi-nc-breakdown">0 Críticos | 0 Mayores | 0 Menores</div>
+        </div>
+        <div class="kpi-card" style="border-left-color:#2563eb;">
+          <div class="lbl">Áreas sobre Meta (&ge; 85%)</div>
+          <div class="val" id="kpi-areas-pass">0</div>
+          <div class="sub">Criterio PASA &ge; 85%</div>
+        </div>
+      </div>
+
+      <!-- GRÁFICOS DE TENDENCIA Y COMPARATIVA -->
+      <div class="charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="font-size:14px; color:var(--navy); margin-bottom:10px;">Evolución Mensual % Cumplimiento vs. Meta (85%)</h3>
+          <div style="height:260px;"><canvas id="trendLineChart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="font-size:14px; color:var(--navy); margin-bottom:10px;">Cumplimiento Acumulado por Macro-Área</h3>
+          <div style="height:260px;"><canvas id="macroBarChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- TABLA 1: RESUMEN MACRO-ÁREAS (HOJA 'Histórico' y 'Resumen') -->
+      <div class="card">
+        <h3 style="font-size:15px; color:var(--navy); margin-bottom:10px;">1. Resumen Consolidado de Inspección Sanitaria por Macro-Área (Meta 85%)</h3>
+        <div class="table-responsive">
+          <table class="hist-table" style="width:100%; border-collapse:collapse;" id="macro-hist-table"></table>
+        </div>
+      </div>
+
+      <!-- TABLA 2: RESULTADOS PLANTA CEREALES (LAS 13 ÁREAS) -->
+      <div class="card">
+        <h3 style="font-size:15px; color:var(--navy); margin-bottom:10px;">2. Matriz Detallada — Resultados Planta Cereales (13 Áreas de Inspección)</h3>
+        <div class="table-responsive">
+          <table class="hist-table" style="width:100%; border-collapse:collapse;" id="areas13-hist-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 4: HISTORIAL DETALLADO DE INSPECCIONES
+         ========================================================= -->
+    <section id="view-history" class="view-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:17px; color:var(--navy);">Repositorio Histórico de Inspecciones</h2>
+            <p style="font-size:12.5px; color:var(--muted);">Consulte, edite o regenere el informe PDF oficial con evidencia fotográfica de cualquier inspección pasada.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="exportBackupJSON()">Respaldar Todo (.JSON)</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              Importar Respaldo (.JSON)
+              <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:14px;">
+          <select id="flt-area" onchange="renderHistoryList()" style="padding:7px; border:1px solid #94a3b8; border-radius:5px;">
+            <option value="">Todas las Áreas (13)</option>
+          </select>
+          <select id="flt-calif" onchange="renderHistoryList()" style="padding:7px; border:1px solid #94a3b8; border-radius:5px;">
+            <option value="">Todas las Calificaciones</option>
+            <option value="Sobresaliente">Sobresaliente (&gt; 95%)</option>
+            <option value="Bueno">Bueno (85% - 95%)</option>
+            <option value="Regular">Regular (70% - 85%)</option>
+            <option value="Deficiente">Deficiente (&le; 70%)</option>
+          </select>
+          <input type="text" id="flt-search" oninput="renderHistoryList()" placeholder="Buscar verificador, supervisor, observación..." style="padding:7px; border:1px solid #94a3b8; border-radius:5px;" />
+        </div>
+
+        <div class="table-responsive">
+          <table class="fo-table" id="history-records-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>N° Eval.</th>
+                <th>Área de Inspección</th>
+                <th>Macro-Área</th>
+                <th>Verificadores</th>
+                <th>% Cumpl.</th>
+                <th>Calificación</th>
+                <th>Hallazgos (C/M/m)</th>
+                <th>Fotos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="history-records-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: CONFIGURACIÓN FIREBASE MULTIUSUARIO -->
+  <div class="modal-backdrop" id="modal-cloud">
+    <div class="modal-box">
+      <h2 style="color:var(--navy); font-size:18px; margin-bottom:8px;">Sincronización en la Nube en Tiempo Real (Firebase Firestore)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Para que cualquier persona desde cualquier sitio o dispositivo vea y actualice el mismo historial e indicadores en tiempo real, pegue aquí el objeto <code>firebaseConfig</code> de un proyecto gratuito de <strong>Firebase Firestore</strong>:
+      </p>
+      <ol style="font-size:12.5px; margin-left:18px; margin-bottom:12px; color:#334155; line-height:1.6;">
+        <li>Ingrese a <em>console.firebase.google.com</em> &rarr; Crear proyecto &rarr; <strong>Firestore Database</strong> (modo producción o prueba con lectura/escritura habilitada para la colección <code>fo015_inspecciones</code>).</li>
+        <li>En Configuración del Proyecto &rarr; Tus apps (Web <code>&lt;/&gt;</code>), copie las credenciales JSON y péguelas abajo.</li>
+        <li>Use el botón <strong>"Copiar Enlace Compartido"</strong>: cualquier compañero que abra ese enlace quedará conectado automáticamente a la misma base de datos sin configurar nada adicional.</li>
+      </ol>
+      <textarea id="firebase-config-input" rows="7" style="width:100%; font-family:monospace; font-size:12px; padding:8px; border:1px solid #94a3b8; border-radius:6px;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "tu-proyecto.firebaseapp.com",
+  "projectId": "tu-proyecto",
+  "storageBucket": "tu-proyecto.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'></textarea>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="connectFirebaseFromInput()">Conectar y Sincronizar</button>
+          <button class="btn btn-outline" onclick="copyShareableCloudLink()">Copiar Enlace Compartido</button>
+          <button class="btn btn-danger btn-sm" onclick="disconnectFirebase()">Desconectar Nube</button>
+        </div>
+        <button class="btn btn-outline" onclick="closeModals()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRITERIOS DE CLASIFICACIÓN Y EJEMPLOS DEL EXCEL -->
+  <div class="modal-backdrop" id="modal-criteria">
+    <div class="modal-box">
+      <h2 style="color:var(--navy); font-size:18px; margin-bottom:10px;">Guía Oficial de Clasificación y Ejemplos (FO015-0709-INO)</h2>
+      <table class="fo-table" style="margin-bottom:14px;">
+        <thead>
+          <tr><th>Clasificación</th><th>Penalización</th><th>Criterio y Ejemplos Oficiales del Programa de Inocuidad</th></tr>
+        </thead>
+        <tbody>
+          <tr style="background:var(--critica-bg);">
+            <td><strong>Crítica</strong></td>
+            <td style="text-align:center;"><strong>50 pts</strong></td>
+            <td>Desvío en más de 2 lineamientos o riesgo directo de inocuidad. <em>Ejemplos:</em> Excretas de animales o insectos (vivos o muertos) en áreas productivas, óxido/pintura descascarada dentro de equipos, bote de aceite hacia producto, gomas vencidas en contacto con producto, soldaduras no sanitarias.</td>
+          </tr>
+          <tr style="background:var(--mayor-bg);">
+            <td><strong>Mayor</strong></td>
+            <td style="text-align:center;"><strong>5 pts</strong></td>
+            <td>Desvío en 2 lineamientos sin contacto inminente pero con potencial de contaminación. <em>Ejemplos:</em> Silicón o pintura desprendida por fuera de equipos, presencia de telarañas, producto en almacén sin protección de film stretch, drenajes sucios.</td>
+          </tr>
+          <tr style="background:var(--menor-bg);">
+            <td><strong>Menor</strong></td>
+            <td style="text-align:center;"><strong>1 pto</strong></td>
+            <td>Desvío puntual en 1 lineamiento básico de mantenimiento/orden. <em>Ejemplos:</em> Material sin identificación o mala identificación, pisos o medias cañas con ligero deterioro, paredes descascaradas alejadas de producto, parabichos con desgaste.</td>
+          </tr>
+          <tr style="background:var(--conforme-bg);">
+            <td><strong>Conforme</strong></td>
+            <td style="text-align:center;"><strong>0 pts</strong></td>
+            <td>Se cumple íntegramente con todos los lineamientos establecidos para el punto evaluado.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="text-align:right;">
+        <button class="btn btn-primary" onclick="closeModals()">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISOR DE IMAGEN -->
+  <div class="modal-backdrop" id="modal-img" onclick="closeModals()">
+    <img id="modal-img-preview" src="" alt="Evidencia" style="max-width:92vw; max-height:88vh; border-radius:8px; border:3px solid #fff;" />
+  </div>
+
+  <!-- SCRIPT PRINCIPAL DE LA APLICACIÓN -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    /* ==============================================================
+       1. CATÁLOGO EXACTO DE LAS 13 ÁREAS, PISOS Y 46 LINEAMIENTOS
+       ============================================================== */
+    const FLOOR_ORDER = ["P1", "P2", "P3", "Azotea"];
+
+    const AREAS_CATALOG = [
+      { name: "PLANTA 1 EMPAQUE", group: "Planta 1", summaryRow: "Planta 1" },
+      { name: "PLANTA 1 PROCESO", group: "Planta 1", summaryRow: "Planta 1" },
+      { name: "SILOS", group: "Planta 1", summaryRow: "Planta 1" },
+      { name: "MACROINGREDIENTES", group: "Planta 2", summaryRow: "Planta 2" },
+      { name: "EMP ACHOCOLATADOS", group: "Planta 2", summaryRow: "Planta 2" },
+      { name: "PLANTA 2 PROCESO", group: "Planta 2", summaryRow: "Planta 2" },
+      { name: "ALMACÉN DE COMBOS", group: "Almacenes Productivos", summaryRow: "Almacenes Productivos" },
+      { name: "ALMACÉN INTERMEDIO", group: "Almacenes Productivos", summaryRow: "Almacenes Productivos" },
+      { name: "CUARTO DE PESADAS (PREMIX)", group: "Almacenes Productivos", summaryRow: "Almacenes Productivos" },
+      { name: "ALMACÉN MP", group: "Almacenes Logística", summaryRow: "Almacén MP" },
+      { name: "ALMACÉN ME", group: "Almacenes Logística", summaryRow: "Almacén ME" },
+      { name: "ALMACÉN PT", group: "Almacenes Logística", summaryRow: "Almacén PT" },
+      { name: "ALMACÉN DE AVENA", group: "Almacenes Logística", summaryRow: "Almacén de Avena" }
+    ];
+
+    const SUMMARY_MACRO_ROWS = [
+      "Planta 1",
+      "Planta 2",
+      "Almacenes Productivos",
+      "Almacén MP",
+      "Almacén ME",
+      "Almacén PT",
+      "Almacén de Avena"
+    ];
+
+    const FISCAL_MONTHS = [
+      { m: 10, offsetYear: 0, label: "Octubre" },
+      { m: 11, offsetYear: 0, label: "Noviembre" },
+      { m: 12, offsetYear: 0, label: "Diciembre" },
+      { m: 1,  offsetYear: 1, label: "Enero" },
+      { m: 2,  offsetYear: 1, label: "Febrero" },
+      { m: 3,  offsetYear: 1, label: "Marzo" },
+      { m: 4,  offsetYear: 1, label: "Abril" },
+      { m: 5,  offsetYear: 1, label: "Mayo" },
+      { m: 6,  offsetYear: 1, label: "Junio" },
+      { m: 7,  offsetYear: 1, label: "Julio" },
+      { m: 8,  offsetYear: 1, label: "Agosto" },
+      { m: 9,  offsetYear: 1, label: "Septiembre" }
+    ];
+
+    const FO015_SECTIONS = [
+      {
+        section: "Estructura e Instalaciones",
+        items: [
+          { n: 1, sub: "Pisos", q: "¿Se encuentran construidos de un material denso, resistente al impacto, impermeable y sencillo de limpiar?" },
+          { n: 2, sub: "Pisos", q: "¿Se encuentran sin deterioro, limpios, aseados y sanitizados?" },
+          { n: 3, sub: "Pisos", q: "¿Se encuentran libres de plagas (infestación, infectación)?" },
+          { n: 4, sub: "Drenajes y trampas de desechos", q: "¿La construcción y ubicación de los sistemas de drenaje y recolección de desperdicios permiten su fácil limpieza y se encuentran sin deterioro?" },
+          { n: 5, sub: "Drenajes y trampas de desechos", q: "¿Poseen protecciones con rejillas u otros medios para así evitar el ingreso de plagas y/o cualquier otro material que pueda alterar la inocuidad de los productos?" },
+          { n: 6, sub: "Paredes, tabiques y techos", q: "¿Las uniones de pared con pared y pared con piso, tienen un diseño que permita ejecutar fácilmente la limpieza?" },
+          { n: 7, sub: "Paredes, tabiques y techos", q: "¿Su construcción es lisa, con material duradero, impermeable y con acabado de color claro?" },
+          { n: 8, sub: "Paredes, tabiques y techos", q: "¿Se encuentran en buen estado, limpias, sin orificios, la pintura sin estar descascarillada?" },
+          { n: 9, sub: "Paredes, tabiques y techos", q: "¿Poseen parabichos completos, evitan el ingreso de polvo y plagas, tales como insectos, aves y roedores?" },
+          { n: 10, sub: "Ventanas y bloques de ventilación", q: "¿Están protegidas con mallas removibles para evitar así la entrada de plagas (insectos, aves y roedores)?" },
+          { n: 11, sub: "Ventanas y bloques de ventilación", q: "¿Las ventanas se encuentran efectivamente selladas con mallas sin agujeros y limpias?" },
+          { n: 12, sub: "Puertas, portones (interno y externo, en área productiva)", q: "¿Cuentan con: dispositivo de cierre automático, cortina de aire efectiva, pantalla a prueba de plagas, un anexo a prueba de plagas o sellado adecuado alrededor de camiones en áreas de atraque?" },
+          { n: 13, sub: "Puertas, portones (interno y externo, en área productiva)", q: "¿Están construidas de material duradero, sin deterioro? ¿Las cortinas plásticas están en buen estado y limpias?" },
+          { n: 14, sub: "Puertas, portones (interno y externo, en área productiva)", q: "¿Se encuentran efectivamente selladas? ¿Poseen parabichos completos?" },
+          { n: 15, sub: "Puertas, portones (interno y externo, en área productiva)", q: "¿Evitan efectivamente el ingreso de polvo y plagas como insectos, aves y roedores?" },
+          { n: 16, sub: "Lámparas y accesorios ubicados por encima de procesos", q: "¿Las luminarias se encuentran en buen estado, limpias y con cubiertas protectoras?" },
+          { n: 17, sub: "Lámparas y accesorios ubicados por encima de procesos", q: "¿Cuenta el área con una iluminación adecuada en las áreas de procesamiento y manipulación de alimentos y en los puestos de inspección?" },
+          { n: 18, sub: "Escaleras, pasarelas y plataformas", q: "¿El diseño representa un riesgo de contaminación del producto? ¿Presenta desprendimiento, oxidación u otros?" },
+          { n: 19, sub: "Escaleras, pasarelas y plataformas", q: "¿Existen estructuras con rejillas abiertas directamente sobre las superficies donde hay producto expuesto?" },
+          { n: 20, sub: "Extractores", q: "¿Los extractores evitan la acumulación de condensación y se evacúa todo el calor, humos y otros?" },
+          { n: 21, sub: "Extractores", q: "¿Los ventiladores y conductos de escape son a prueba de insectos?" }
+        ]
+      },
+      {
+        section: "Equipos y Utensilios",
+        items: [
+          { n: 22, sub: "Identificación", q: "¿Los equipos cuentan con una correcta identificación?" },
+          { n: 23, sub: "Superficie de los equipos y utensilios", q: "¿Presentan orificios, grietas, porosidad, soldaduras no sanitarias, abolladuras, separación entre uniones, mirillas rotas, oxidación, empacaduras deterioradas, piezas sueltas como tuercas o tornillos, piezas faltantes u otros riesgos que puedan afectar la seguridad alimentaria?" },
+          { n: 24, sub: "Superficie de los equipos y utensilios", q: "¿Se evidencia material (grasa o producto) adherido en la superficie de los equipos?" },
+          { n: 25, sub: "Superficie de los equipos y utensilios", q: "¿Los techos, rejillas y tuberías que se encuentran sobre los diversos equipos del área poseen filtraciones, moho, pintura descascarillada u otro riesgo que puedan afectar la inocuidad del producto al caer sobre o en este?" },
+          { n: 26, sub: "Mangueras de control de incendios", q: "¿Están limpias, sin agujeros y en orden?" },
+          { n: 27, sub: "Mangueras de control de incendios", q: "¿Se encuentran libres de plagas tales como insectos, aves y roedores?" },
+          { n: 28, sub: "Equipos, tuberías, motores y válvulas", q: "¿Se encuentran libres de fugas y sin reparaciones temporales? En caso de existir alguna reparación temporal, ¿representa un riesgo a la inocuidad de los alimentos?" },
+          { n: 29, sub: "Equipos sobre producto y transportadores de producto", q: "¿El lubricante empleado es de grado alimenticio? ¿Se evidencia exceso de lubricante que pudiese llegar a contaminar al producto?" }
+        ]
+      },
+      {
+        section: "Personal",
+        items: [
+          { n: 30, sub: "Utensilios de limpieza", q: "¿Se encuentran los gabinetes de utensilios de limpieza limpios, en orden y sin material acumulado?" },
+          { n: 31, sub: "Salas de lavado de manos", q: "¿Se encuentra el área limpia y en orden?" },
+          { n: 32, sub: "Salas de lavado de manos", q: "¿Se encuentra provista de papel higiénico, dispensador de jabón líquido y gel antibacterial?" },
+          { n: 33, sub: "Higiene personal", q: "Quienes laboran en las áreas de producción, especialmente las clasificadas como críticas, ¿cuentan con la indumentaria necesaria para las labores a desempeñar, tales como bata/delantal, gorro y cubrebocas?" },
+          { n: 34, sub: "Higiene personal", q: "En las áreas productivas, ¿el personal lleva consigo objetos por encima de la cintura, tales como, lápices, teléfonos, radios, identificaciones, zarcillos, anillos o collares, que puedan caer en la línea de producción y afectar la inocuidad del producto?" }
+        ]
+      },
+      {
+        section: "Gestión de alérgenos",
+        items: [
+          { n: 35, sub: "Alérgenos", q: "¿Es eficaz la limpieza y el saneamiento de las áreas y el equipamiento donde se usen alérgenos?" },
+          { n: 36, sub: "Alérgenos", q: "¿En las áreas libres de alérgenos se evidencia un consumo no autorizado de alimentos no autorizados y que puedan generar una contaminación cruzada?" },
+          { n: 37, sub: "Alérgenos", q: "¿Se evidencian los materiales alérgenos claramente resguardados e identificados?" },
+          { n: 38, sub: "Alérgenos", q: "¿Se toman medidas necesarias para evitar el contacto cruzado con alérgenos?" }
+        ]
+      },
+      {
+        section: "Manejo integrado de plagas",
+        items: [
+          { n: 39, sub: "Control de Plagas (roedores, aves o insectos)", q: "¿Se evidencia que en las áreas, equipos y almacenes se encuentran libres de actividad de insectos, roedores, aves y otras plagas?" }
+        ]
+      },
+      {
+        section: "Almacenamiento y transporte",
+        items: [
+          { n: 40, sub: "Almacenes", q: "¿El diseño y la construcción de las salas de almacenamiento de equipos permite el almacenamiento higiénico y eficiente?" },
+          { n: 41, sub: "Almacenes", q: "¿Las áreas de carga y descarga están diseñadas para proteger al producto durante la carga y descarga?" },
+          { n: 42, sub: "Almacenes", q: "¿Los almacenes de ingredientes, material de empaque y demás productos secos se encuentran lejos de áreas húmedas y están construidas para proteger al producto contra la contaminación y el deterioro que pueda afectar la inocuidad del producto alimenticio?" },
+          { n: 43, sub: "Almacenes", q: "¿Los químicos peligrosos y las sustancias tóxicas que pueden contaminar a los alimentos se almacenan de modo que no representen un riesgo para el personal, los productos, el material de empaque, los equipos para manipular los productos o las áreas en las que se manipulan, almacenan o transportan los productos?" }
+        ]
+      },
+      {
+        section: "Separación de funciones",
+        items: [
+          { n: 44, sub: "Separadores", q: "¿El flujo del proceso está diseñado para evitar la contaminación cruzada y organizado para que haya un flujo constante del producto a través del proceso?" }
+        ]
+      },
+      {
+        section: "Eliminación de desechos",
+        items: [
+          { n: 45, sub: "Manejo de desechos", q: "¿Los desperdicios se eliminan con regularidad y no se acumulan en las áreas de procesamiento y manipulación de alimentos?" },
+          { n: 46, sub: "Manejo de desechos", q: "¿Las áreas designadas para la acumulación de desperdicios se mantienen en condiciones limpias y ordenadas hasta que se realice la siguiente recolección externa de desperdicios?" }
+        ]
+      }
+    ];
+
+    const SCORE_MAP = {
+      "Conforme": 0,
+      "Menor": 1,
+      "Mayor": 5,
+      "Crítica": 50,
+      "No Aplica": "-"
+    };
+
+    /* ==============================================================
+       2. ESTADO EN MEMORIA, INDEXEDDB Y FIREBASE CLOUD SYNC
+       ============================================================== */
+    let activeFloors = ["P1"];
+    let currentEvalState = {}; // { [n]: { P1: {...}, P2: {...}, P3: {...}, Azotea: {...} } }
+    let allInspections = [];
+    let currentPdfFloorCount = 1;
+    let formPieChartInstance = null;
+    let trendChartInstance = null;
+    let macroChartInstance = null;
+
+    let firestoreDb = null;
+    let unsubscribeSnapshot = null;
+
+    // IndexedDB para soporte local ilimitado con fotografías
+    const DB_NAME = "APC_Inocuidad_FO015_DB";
+    const STORE_NAME = "inspecciones";
+
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAllLocalInspections() {
+      const db = await openLocalDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalInspection(record) {
+      const db = await openLocalDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteLocalInspection(id) {
+      const db = await openLocalDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /* ==============================================================
+       3. INICIALIZACIÓN DEL FORMULARIO Y CHECKLIST FO015-0709-INO
+       ============================================================== */
+    function initBlankState() {
+      currentEvalState = {};
+      for (let i = 1; i <= 46; i++) {
+        currentEvalState[i] = {
+          P1: { clasif: "No Aplica", obs: "", photos: [] },
+          P2: { clasif: "No Aplica", obs: "", photos: [] },
+          P3: { clasif: "No Aplica", obs: "", photos: [] },
+          Azotea: { clasif: "No Aplica", obs: "", photos: [] }
+        };
+      }
+    }
+
+    function renderChecklistTable() {
+      const thead = document.getElementById("checklist-thead");
+      const tbody = document.getElementById("checklist-tbody");
+
+      // Cabecera multinivel P1, P2, P3, Azotea
+      let hRow1 = `<tr>
+        <th colspan="3" style="text-align:left; padding-left:12px;">Lineamientos a evaluar</th>`;
+      activeFloors.forEach(fl => {
+        hRow1 += `<th colspan="3">${fl}</th>`;
+      });
+      hRow1 += `</tr>`;
+
+      let hRow2 = `<tr>
+        <th style="width:160px;">Aspecto</th>
+        <th style="width:38px;">N°</th>
+        <th>Descripción del Lineamiento</th>`;
+      activeFloors.forEach(() => {
+        hRow2 += `<th>Clasificación</th><th>Calif.</th><th>Observaciones y Evidencia Fotográfica</th>`;
+      });
+      hRow2 += `</tr>`;
+      thead.innerHTML = hRow1 + hRow2;
+
+      // Cuerpo con celdas combinadas (rowspan) por subcategoría
+      let html = "";
+      FO015_SECTIONS.forEach(sec => {
+        const totalCols = 3 + activeFloors.length * 3;
+        html += `<tr class="sec-banner"><td colspan="${totalCols}">${sec.section}</td></tr>`;
+
+        const items = sec.items;
+        let idx = 0;
+        while (idx < items.length) {
+          let span = 1;
+          while (idx + span < items.length && items[idx + span].sub === items[idx].sub) {
+            span++;
+          }
+          for (let k = 0; k < span; k++) {
+            const it = items[idx + k];
+            html += `<tr>`;
+            if (k === 0) {
+              html += `<td class="subcat-cell" rowspan="${span}">${it.sub}</td>`;
+            }
+            html += `<td class="num-cell">${it.n}</td>`;
+            html += `<td class="question-cell">${it.q}</td>`;
+
+            activeFloors.forEach(fl => {
+              if (!currentEvalState[it.n][fl]) {
+                currentEvalState[it.n][fl] = { clasif: "No Aplica", obs: "", photos: [] };
+              }
+              const cell = currentEvalState[it.n][fl];
+              const clsKey = cell.clasif === "No Aplica" ? "NA" : cell.clasif;
+              const scoreVal = SCORE_MAP[cell.clasif];
+              const isNC = ["Menor", "Mayor", "Crítica"].includes(cell.clasif);
+
+              html += `<td style="text-align:center; vertical-align:middle;">
+                <select class="eval-select val-${clsKey}"
+                        onchange="onItemClasifChange(${it.n}, '${fl}', this.value)">
+                  <option value="No Aplica" ${cell.clasif === "No Aplica" ? "selected" : ""}>No Aplica</option>
+                  <option value="Conforme" ${cell.clasif === "Conforme" ? "selected" : ""}>Conforme</option>
+                  <option value="Menor" ${cell.clasif === "Menor" ? "selected" : ""}>Menor</option>
+                  <option value="Mayor" ${cell.clasif === "Mayor" ? "selected" : ""}>Mayor</option>
+                  <option value="Crítica" ${cell.clasif === "Crítica" ? "selected" : ""}>Crítica</option>
+                </select>
+              </td>`;
+
+              html += `<td class="calif-cell" id="calif-${it.n}-${fl}">${scoreVal}</td>`;
+
+              html += `<td class="obs-box">
+                <textarea class="obs-textarea"
+                  placeholder="${isNC ? 'Describa el hallazgo detectado (requerido en no conformidades)...' : 'Observaciones...'}"
+                  oninput="onItemObsChange(${it.n}, '${fl}', this.value)">${escapeHtml(cell.obs)}</textarea>
+                <div class="photo-uploader ${isNC ? 'non-compliant' : ''}" id="upbox-${it.n}-${fl}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                    <label class="photo-btn-label">
+                      <span>+ Cargar Foto${isNC ? ' del Hallazgo' : ''}</span>
+                      <input type="file" accept="image/*" multiple style="display:none;"
+                             onchange="onPhotoUpload(event, ${it.n}, '${fl}')" />
+                    </label>
+                    <span style="font-size:11px; color:var(--muted);" id="pcount-${it.n}-${fl}">
+                      ${cell.photos.length > 0 ? cell.photos.length + ' foto(s)' : (isNC ? 'No conforme: adjunte evidencia' : '')}
+                    </span>
+                  </div>
+                  <div class="thumbs-row" id="thumbs-${it.n}-${fl}">
+                    ${renderThumbsHTML(it.n, fl, cell.photos)}
+                  </div>
+                </div>
+              </td>`;
+            });
+
+            html += `</tr>`;
+          }
+          idx += span;
+        }
+      });
+
+      tbody.innerHTML = html;
+      recalculateLiveMetrics();
+    }
+
+    function renderThumbsHTML(n, fl, photos) {
+      return (photos || []).map((src, pIdx) => `
+        <div class="thumb-item">
+          <img src="${src}" alt="Foto Ítem ${n}" onclick="openImageZoom('${src}')" />
+          <button type="button" class="thumb-del" title="Eliminar foto" onclick="removePhoto(${n}, '${fl}', ${pIdx})">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    /* ==============================================================
+       4. MOTOR MATEMÁTICO EXACTO DE FO015-0709-INO
+       ============================================================== */
+    function computeMetrics(evalState, floors) {
+      const floorStats = {};
+      let totalCrit = 0, totalMay = 0, totalMen = 0, totalConf = 0, totalPhotos = 0;
+      const evaluatedFloorScores = [];
+
+      floors.forEach(fl => {
+        let crit = 0, may = 0, men = 0, conf = 0, na = 0;
+        for (let i = 1; i <= 46; i++) {
+          const cell = evalState[i] && evalState[i][fl];
+          if (!cell) continue;
+          if (cell.clasif === "Crítica") crit++;
+          else if (cell.clasif === "Mayor") may++;
+          else if (cell.clasif === "Menor") men++;
+          else if (cell.clasif === "Conforme") conf++;
+          else na++;
+          totalPhotos += (cell.photos ? cell.photos.length : 0);
+        }
+        // Fórmula exacta fila 73 Excel: 100 - SUM((Crit*50),(May*5),(Men*1),(Conf*0)) acotada >= 0
+        const rawSuma = 100 - (crit * 50 + may * 5 + men * 1);
+        const suma = Math.max(0, rawSuma);
+        const hasEvaluated = (crit + may + men + conf) > 0;
+        floorStats[fl] = { crit, may, men, conf, na, suma, rawSuma, hasEvaluated };
+
+        if (hasEvaluated) evaluatedFloorScores.push(suma);
+
+        totalCrit += crit;
+        totalMay += may;
+        totalMen += men;
+        totalConf += conf;
+      });
+
+      const pct = evaluatedFloorScores.length > 0
+        ? Number((evaluatedFloorScores.reduce((a, b) => a + b, 0) / evaluatedFloorScores.length).toFixed(2))
+        : 100;
+
+      // Fórmula exacta fila 76 Excel: IF(D76>95,"Sobresaliente",IF(D76>=85,"Bueno",IF(D76>70,"Regular","Deficiente")))
+      let calificacion = "Deficiente";
+      if (pct > 95) calificacion = "Sobresaliente";
+      else if (pct >= 85) calificacion = "Bueno";
+      else if (pct > 70) calificacion = "Regular";
+
+      return {
+        floorStats,
+        pct,
+        calificacion,
+        totalCrit,
+        totalMay,
+        totalMen,
+        totalConf,
+        totalPhotos
+      };
+    }
+
+    function getCalifColor(calif) {
+      if (calif === "Sobresaliente") return "#15803d";
+      if (calif === "Bueno") return "#2563eb";
+      if (calif === "Regular") return "#d97706";
+      return "#dc2626";
+    }
+
+    function recalculateLiveMetrics() {
+      const m = computeMetrics(currentEvalState, activeFloors);
+      const color = getCalifColor(m.calificacion);
+
+      // Barra superior en vivo
+      const badge = document.getElementById("live-pct-badge");
+      badge.textContent = `${m.pct.toFixed(2)}% — ${m.calificacion}`;
+      badge.style.background = color;
+
+      document.getElementById("live-crit").textContent = m.totalCrit;
+      document.getElementById("live-may").textContent = m.totalMay;
+      document.getElementById("live-men").textContent = m.totalMen;
+      document.getElementById("live-conf").textContent = m.totalConf;
+      document.getElementById("live-photos").textContent = m.totalPhotos;
+
+      // Tabla inferior por pisos (Filas 68-73)
+      const tbl = document.getElementById("summary-floors-table");
+      let th = `<thead><tr><th>Nivel</th>`;
+      activeFloors.forEach(fl => { th += `<th colspan="3">${fl}</th>`; });
+      th += `</tr></thead>`;
+
+      const rowsDef = [
+        { key: "crit", label: "Crítica", weight: 50 },
+        { key: "may",  label: "Mayor",   weight: 5 },
+        { key: "men",  label: "Menor",   weight: 1 },
+        { key: "conf", label: "Conforme",weight: 0 }
+      ];
+      let tb = `<tbody>`;
+      rowsDef.forEach((r, idx) => {
+        tb += `<tr>`;
+        if (idx === 0) tb += `<td rowspan="5" style="font-weight:800; vertical-align:middle; text-align:center; background:#f8fafc;">Total</td>`;
+        activeFloors.forEach(fl => {
+          tb += `<td><strong>${r.label}</strong></td>
+                 <td style="text-align:center;">${m.floorStats[fl][r.key]}</td>
+                 <td style="text-align:center; color:#475569;">${r.weight}</td>`;
+        });
+        tb += `</tr>`;
+      });
+
+      tb += `<tr style="background:#e2e8f0; font-weight:800;">`;
+      activeFloors.forEach(fl => {
+        tb += `<td colspan="2">Suma (${fl})</td><td style="text-align:center;">${m.floorStats[fl].suma}</td>`;
+      });
+      tb += `</tr></tbody>`;
+      tbl.innerHTML = th + tb;
+
+      // Porcentaje y calificación
+      const pctCell = document.getElementById("sum-pct-cell");
+      const lblCell = document.getElementById("sum-label-cell");
+      pctCell.textContent = `${m.pct.toFixed(2)}%`;
+      lblCell.textContent = m.calificacion;
+      lblCell.style.color = "#fff";
+      lblCell.style.background = color;
+
+      // Tabla Total de Hallazgos + Gráfico Circular
+      document.getElementById("tot-crit").textContent = m.totalCrit;
+      document.getElementById("tot-may").textContent = m.totalMay;
+      document.getElementById("tot-men").textContent = m.totalMen;
+      document.getElementById("tot-conf").textContent = m.totalConf;
+
+      updateFormPieChart(m);
+    }
+
+    function updateFormPieChart(m) {
+      const ctx = document.getElementById("formPieChart");
+      if (!ctx) return;
+      const dataArr = [m.totalCrit, m.totalMay, m.totalMen, m.totalConf];
+      const hasAny = dataArr.some(v => v > 0);
+      const chartData = hasAny ? dataArr : [0, 0, 0, 1];
+
+      if (formPieChartInstance) {
+        formPieChartInstance.data.datasets[0].data = chartData;
+        formPieChartInstance.update();
+      } else {
+        formPieChartInstance = new Chart(ctx, {
+          type: "pie",
+          data: {
+            labels: ["Crítica", "Mayor", "Menor", "Conforme"],
+            datasets: [{
+              data: chartData,
+              backgroundColor: ["#ef4444", "#f97316", "#eab308", "#22c55e"],
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    /* ==============================================================
+       5. EVENTOS INTERACTIVOS Y COMPRESIÓN AUTOMÁTICA DE FOTOS
+       ============================================================== */
+    window.onAreaChange = function() {
+      const areaVal = document.getElementById("f-area").value;
+      const found = AREAS_CATALOG.find(a => a.name === areaVal);
+      document.getElementById("f-macro-preview").value = found
+        ? `${found.group} (Indicador: ${found.summaryRow})`
+        : "Seleccione un área...";
+    };
+
+    window.toggleFloor = function(floor, checked) {
+      if (checked && !activeFloors.includes(floor)) {
+        activeFloors.push(floor);
+        activeFloors.sort((a, b) => FLOOR_ORDER.indexOf(a) - FLOOR_ORDER.indexOf(b));
+      } else if (!checked) {
+        activeFloors = activeFloors.filter(f => f !== floor);
+      }
+      renderChecklistTable();
+    };
+
+    window.onItemClasifChange = function(n, fl, val) {
+      currentEvalState[n][fl].clasif = val;
+      const sel = event.target;
+      const clsKey = val === "No Aplica" ? "NA" : val;
+      sel.className = `eval-select val-${clsKey}`;
+      document.getElementById(`calif-${n}-${fl}`).textContent = SCORE_MAP[val];
+
+      const isNC = ["Menor", "Mayor", "Crítica"].includes(val);
+      const upbox = document.getElementById(`upbox-${n}-${fl}`);
+      const pcount = document.getElementById(`pcount-${n}-${fl}`);
+      if (upbox) {
+        upbox.classList.toggle("non-compliant", isNC);
+      }
+      if (pcount && currentEvalState[n][fl].photos.length === 0) {
+        pcount.textContent = isNC ? "No conforme: adjunte evidencia" : "";
+      }
+      recalculateLiveMetrics();
+    };
+
+    window.onItemObsChange = function(n, fl, val) {
+      currentEvalState[n][fl].obs = val;
+    };
+
+    function compressImageFile(file, maxWidth = 860, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.onPhotoUpload = async function(ev, n, fl) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          currentEvalState[n][fl].photos.push(dataUrl);
+        } catch (err) {
+          console.error("Error procesando imagen:", err);
+        }
+      }
+      ev.target.value = "";
+      document.getElementById(`thumbs-${n}-${fl}`).innerHTML = renderThumbsHTML(n, fl, currentEvalState[n][fl].photos);
+      document.getElementById(`pcount-${n}-${fl}`).textContent = `${currentEvalState[n][fl].photos.length} foto(s)`;
+      recalculateLiveMetrics();
+    };
+
+    window.removePhoto = function(n, fl, idx) {
+      currentEvalState[n][fl].photos.splice(idx, 1);
+      document.getElementById(`thumbs-${n}-${fl}`).innerHTML = renderThumbsHTML(n, fl, currentEvalState[n][fl].photos);
+      const count = currentEvalState[n][fl].photos.length;
+      const isNC = ["Menor", "Mayor", "Crítica"].includes(currentEvalState[n][fl].clasif);
+      document.getElementById(`pcount-${n}-${fl}`).textContent = count > 0 ? `${count} foto(s)` : (isNC ? "No conforme: adjunte evidencia" : "");
+      recalculateLiveMetrics();
+    };
+
+    window.bulkSet = function(val) {
+      for (let i = 1; i <= 46; i++) {
+        activeFloors.forEach(fl => {
+          currentEvalState[i][fl].clasif = val;
+        });
+      }
+      renderChecklistTable();
+    };
+
+    window.resetNewForm = function() {
+      document.getElementById("editing-id").value = "";
+      document.getElementById("f-area").value = "";
+      document.getElementById("f-macro-preview").value = "Seleccione un área...";
+      document.getElementById("f-verificadores").value = "";
+      document.getElementById("f-supervisor").value = "";
+      document.getElementById("f-num-eval").value = String(allInspections.length + 1);
+      document.getElementById("f-fecha").value = new Date().toISOString().slice(0, 10);
+      activeFloors = ["P1"];
+      ["P2", "P3", "Azotea"].forEach(fl => { document.getElementById(`chk-${fl}`).checked = false; });
+      initBlankState();
+      renderChecklistTable();
+    };
+
+    /* ==============================================================
+       6. GUARDADO DE INSPECCIÓN (LOCAL + FIREBASE EN TIEMPO REAL)
+       ============================================================== */
+    function buildCurrentRecord() {
+      const area = document.getElementById("f-area").value.trim();
+      const fecha = document.getElementById("f-fecha").value;
+      if (!area) {
+        alert("Por favor seleccione el Área de Inspección de la lista desplegable.");
+        document.getElementById("f-area").focus();
+        return null;
+      }
+      if (!fecha) {
+        alert("Por favor indique la Fecha de Inspección.");
+        document.getElementById("f-fecha").focus();
+        return null;
+      }
+
+      const areaMeta = AREAS_CATALOG.find(a => a.name === area) || { group: "Otros", summaryRow: area };
+      const metrics = computeMetrics(currentEvalState, activeFloors);
+      const existingId = document.getElementById("editing-id").value;
+      const id = existingId || `INSP_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      return {
+        id,
+        codigo: "FO015-0709-INO",
+        version: "2",
+        fechaActualizacionDoc: "21/10/2026",
+        planta: document.getElementById("f-planta").value.trim() || "APC Planta Cereales",
+        direccion: document.getElementById("f-direccion").value.trim(),
+        area,
+        macroGroup: areaMeta.group,
+        summaryRow: areaMeta.summaryRow,
+        fecha,
+        verificadores: document.getElementById("f-verificadores").value.trim(),
+        supervisor: document.getElementById("f-supervisor").value.trim(),
+        numEval: document.getElementById("f-num-eval").value.trim() || "1",
+        activeFloors: [...activeFloors],
+        evalState: JSON.parse(JSON.stringify(currentEvalState)),
+        metrics,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    async function persistInspectionEverywhere(record) {
+      await saveLocalInspection(record);
+
+      if (firestoreDb) {
+        try {
+          const slimEval = {};
+          const photoChunks = [];
+          for (let i = 1; i <= 46; i++) {
+            slimEval[i] = {};
+            record.activeFloors.forEach(fl => {
+              const cell = record.evalState[i][fl];
+              slimEval[i][fl] = { clasif: cell.clasif, obs: cell.obs, photoCount: (cell.photos || []).length };
+              (cell.photos || []).forEach((b64, idx) => {
+                photoChunks.push({ key: `${i}_${fl}_${idx}`, item: i, floor: fl, idx, b64 });
+              });
+            });
+          }
+          const cloudDoc = { ...record, evalState: slimEval, hasSubPhotos: photoChunks.length > 0 };
+          await setDoc(doc(firestoreDb, "fo015_inspecciones", record.id), cloudDoc);
+          for (const ch of photoChunks) {
+            await setDoc(doc(firestoreDb, "fo015_inspecciones", record.id, "evidencias", ch.key), ch);
+          }
+        } catch (err) {
+          console.error("Error sincronizando con Firebase:", err);
+          alert("Se guardó localmente, pero ocurrió un detalle al sincronizar con Firebase: " + err.message);
+        }
+      }
+
+      await refreshDataMemory();
+    }
+
+    window.saveCurrentInspection = async function() {
+      const rec = buildCurrentRecord();
+      if (!rec) return;
+      document.getElementById("editing-id").value = rec.id;
+      await persistInspectionEverywhere(rec);
+      alert(`Inspección guardada exitosamente (${rec.area} — ${rec.metrics.pct.toFixed(2)}% ${rec.metrics.calificacion}). Los indicadores e historial ya están actualizados.`);
+    };
+
+    /* ==============================================================
+       7. GENERACIÓN DEL ENTREGABLE PDF OFICIAL (FO015-0709-INO)
+       ============================================================== */
+    window.previewAndGoPDF = async function() {
+      const rec = buildCurrentRecord();
+      if (!rec) return;
+      document.getElementById("editing-id").value = rec.id;
+      await persistInspectionEverywhere(rec);
+      renderPDFSheet(rec);
+      switchTab("pdf");
+    };
+
+    function renderPDFSheet(rec) {
+      const container = document.getElementById("pdf-deliverable-sheet");
+      const m = rec.metrics;
+      const califColor = getCalifColor(m.calificacion);
+      const floors = (rec.activeFloors || ["P1"]).map(f => f === "P4" ? "Azotea" : f);
+      currentPdfFloorCount = floors.length;
+      container.classList.toggle("wide-pdf", floors.length > 2);
+
+      // Recolectar hallazgos con fotografías para Anexo Fotográfico
+      const findingsWithPhotos = [];
+
+      let rowsHtml = "";
+      FO015_SECTIONS.forEach(sec => {
+        const totalCols = 3 + floors.length * 3;
+        rowsHtml += `<tr style="background:#1e3a5f; color:#fff; font-weight:800;">
+          <td colspan="${totalCols}" style="background:#1e3a5f; color:#fff; font-weight:800; text-transform:uppercase;">${sec.section}</td>
+        </tr>`;
+
+        const items = sec.items;
+        let idx = 0;
+        while (idx < items.length) {
+          let span = 1;
+          while (idx + span < items.length && items[idx + span].sub === items[idx].sub) span++;
+          for (let k = 0; k < span; k++) {
+            const it = items[idx + k];
+            rowsHtml += `<tr>`;
+            if (k === 0) {
+              rowsHtml += `<td rowspan="${span}" style="background:#f1f5f9; font-weight:700; text-align:center; vertical-align:middle; width:130px;">${it.sub}</td>`;
+            }
+            rowsHtml += `<td style="text-align:center; font-weight:800; width:28px;">${it.n}</td>`;
+            rowsHtml += `<td>${it.q}</td>`;
+
+            floors.forEach(fl => {
+              const cell = (rec.evalState[it.n] && rec.evalState[it.n][fl]) || { clasif: "No Aplica", obs: "", photos: [] };
+              const score = SCORE_MAP[cell.clasif];
+              let bg = "#f8fafc", fg = "#334155";
+              if (cell.clasif === "Crítica") { bg = "#fee2e2"; fg = "#991b1b"; }
+              else if (cell.clasif === "Mayor") { bg = "#ffedd5"; fg = "#9a3412"; }
+              else if (cell.clasif === "Menor") { bg = "#fef9c3"; fg = "#854d0e"; }
+              else if (cell.clasif === "Conforme") { bg = "#dcfce7"; fg = "#166534"; }
+
+              const pLen = (cell.photos || []).length;
+              if (pLen > 0) {
+                findingsWithPhotos.push({
+                  n: it.n,
+                  sub: it.sub,
+                  q: it.q,
+                  floor: fl,
+                  clasif: cell.clasif,
+                  obs: cell.obs,
+                  photos: cell.photos
+                });
+              }
+
+              rowsHtml += `<td style="background:${bg}; color:${fg}; font-weight:700; text-align:center; width:72px;">${cell.clasif}</td>`;
+              rowsHtml += `<td style="text-align:center; font-weight:800; width:36px;">${score}</td>`;
+              rowsHtml += `<td style="width:${floors.length > 2 ? '115px' : '155px'};">${escapeHtml(cell.obs || "")}${pLen > 0 ? `<div style="font-size:9px; font-weight:700; color:#1d4ed8; margin-top:2px;">[Ver ${pLen} foto(s) en Anexo]</div>` : ""}</td>`;
+            });
+            rowsHtml += `</tr>`;
+          }
+          idx += span;
+        }
+      });
+
+      // Tabla de totales por piso en PDF
+      let floorHead = `<tr><th style="background:#0f294a; color:#fff;">Nivel</th>`;
+      floors.forEach(fl => { floorHead += `<th colspan="3" style="background:#0f294a; color:#fff;">${fl}</th>`; });
+      floorHead += `</tr>`;
+
+      const cats = [
+        { k: "crit", l: "Crítica", w: 50 },
+        { k: "may",  l: "Mayor",   w: 5 },
+        { k: "men",  l: "Menor",   w: 1 },
+        { k: "conf", l: "Conforme",w: 0 }
+      ];
+      let floorBody = "";
+      cats.forEach((c, cIdx) => {
+        floorBody += `<tr>`;
+        if (cIdx === 0) floorBody += `<td rowspan="5" style="font-weight:800; text-align:center; vertical-align:middle; background:#f1f5f9;">Total</td>`;
+        floors.forEach(fl => {
+          const st = (m.floorStats && m.floorStats[fl]) || { crit: 0, may: 0, men: 0, conf: 0, suma: 100 };
+          floorBody += `<td><strong>${c.l}</strong></td>
+                        <td style="text-align:center;">${st[c.k]}</td>
+                        <td style="text-align:center;">${c.w}</td>`;
+        });
+        floorBody += `</tr>`;
+      });
+      floorBody += `<tr style="background:#e2e8f0; font-weight:800;">`;
+      floors.forEach(fl => {
+        const st = (m.floorStats && m.floorStats[fl]) || { suma: 100 };
+        floorBody += `<td colspan="2">Suma (${fl})</td><td style="text-align:center;">${st.suma}</td>`;
+      });
+      floorBody += `</tr>`;
+
+      const totalEval = Math.max(1, m.totalCrit + m.totalMay + m.totalMen + m.totalConf);
+      const pctBar = (v) => ((v / totalEval) * 100).toFixed(1);
+
+      let photosAnnexHtml = "";
+      if (findingsWithPhotos.length > 0) {
+        photosAnnexHtml = `
+          <div style="margin-top:16px; page-break-before:auto;">
+            <div style="background:#0f294a; color:#fff; font-weight:800; padding:6px 10px; font-size:12px; border:1px solid #0f294a;">
+              ANEXO DE EVIDENCIA FOTOGRÁFICA DE HALLAZGOS (FO015-0709-INO)
+            </div>
+            <div class="pdf-photo-grid">
+              ${findingsWithPhotos.map(f => `
+                <div class="pdf-finding-card">
+                  <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:4px; border-bottom:1px solid #cbd5e1; padding-bottom:3px;">
+                    <span>Ítem N° ${f.n} — ${f.sub} (${f.floor})</span>
+                    <span style="color:${f.clasif === 'Crítica' ? '#991b1b' : (f.clasif === 'Mayor' ? '#9a3412' : '#854d0e')};">Clasificación: ${f.clasif}</span>
+                  </div>
+                  <div style="font-size:10px; color:#334155; margin-bottom:4px;"><strong>Lineamiento:</strong> ${f.q}</div>
+                  <div style="font-size:10.5px; margin-bottom:4px;"><strong>Observación:</strong> ${escapeHtml(f.obs || "Sin descripción adicional.")}</div>
+                  <div class="pdf-finding-imgs">
+                    ${f.photos.map(src => `<img src="${src}" alt="Evidencia Ítem ${f.n}" />`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <!-- ENCABEZADO OFICIAL EXCEL FO015-0709-INO -->
+        <table style="margin-bottom:8px; border:2px solid #0f172a;">
+          <tr>
+            <td rowspan="3" style="width:200px; text-align:center; vertical-align:middle; background:#f8fafc;">
+              <div style="font-weight:900; font-size:14px; color:#0f294a; border-bottom:2.5px solid #e11d48; display:inline-block; padding-bottom:2px;">EMPRESAS POLAR</div>
+              <div style="font-size:10px; font-weight:700; color:#334155; margin-top:3px;">Alimentos Polar Comercial<br>APC Planta Cereales</div>
+            </td>
+            <td rowspan="3" style="text-align:center; vertical-align:middle; font-size:17px; font-weight:900; color:#0f294a;">
+              AUTOINSPECCIONES DE INOCUIDAD
+            </td>
+            <td style="width:230px; font-weight:800;">Código: ${rec.codigo}</td>
+          </tr>
+          <tr><td style="font-weight:800;">Versión: ${rec.version}</td></tr>
+          <tr><td style="font-weight:800;">Fecha de actualización: ${rec.fechaActualizacionDoc}</td></tr>
+        </table>
+
+        <!-- DATOS DE PLANTA Y ÁREA INSPECCIONADA -->
+        <table style="margin-bottom:10px;">
+          <tr>
+            <td style="width:150px; background:#f1f5f9; font-weight:800;">Nombre de la Planta:</td>
+            <td>${escapeHtml(rec.planta)}</td>
+            <td style="width:140px; background:#f1f5f9; font-weight:800;">Verificadores:</td>
+            <td style="width:220px;">${escapeHtml(rec.verificadores || "—")}</td>
+          </tr>
+          <tr>
+            <td style="background:#f1f5f9; font-weight:800;">Dirección:</td>
+            <td>${escapeHtml(rec.direccion)}</td>
+            <td style="background:#f1f5f9; font-weight:800;">Supervisor del área:</td>
+            <td>${escapeHtml(rec.supervisor || "—")}</td>
+          </tr>
+          <tr>
+            <td style="background:#f1f5f9; font-weight:800;">Área de Inspección:</td>
+            <td style="font-weight:900; color:#0f294a;">${escapeHtml(rec.area)} (${escapeHtml(rec.macroGroup)})</td>
+            <td style="background:#f1f5f9; font-weight:800;">N° Evaluación:</td>
+            <td>${escapeHtml(rec.numEval)}</td>
+          </tr>
+          <tr>
+            <td style="background:#f1f5f9; font-weight:800;">Fecha de inspección:</td>
+            <td style="font-weight:700;">${rec.fecha}</td>
+            <td style="background:#f1f5f9; font-weight:800;">Resultado Final:</td>
+            <td style="background:${califColor}; color:#fff; font-weight:900; text-align:center;">
+              ${m.pct.toFixed(2)}% — ${m.calificacion.toUpperCase()}
+            </td>
+          </tr>
+        </table>
+
+        <!-- TABLA DE LINEAMIENTOS 1 AL 46 -->
+        <table>
+          <thead>
+            <tr>
+              <th colspan="3" style="background:#0f294a; color:#fff; text-align:left;">Lineamientos a evaluar</th>
+              ${floors.map(fl => `<th colspan="3" style="background:#0f294a; color:#fff; text-align:center;">${fl}</th>`).join("")}
+            </tr>
+            <tr>
+              <th style="background:#1e3a5f; color:#fff;">Aspecto</th>
+              <th style="background:#1e3a5f; color:#fff;">N°</th>
+              <th style="background:#1e3a5f; color:#fff;">Lineamiento</th>
+              ${floors.map(() => `
+                <th style="background:#1e3a5f; color:#fff;">Clasificación</th>
+                <th style="background:#1e3a5f; color:#fff;">Calif.</th>
+                <th style="background:#1e3a5f; color:#fff;">Observaciones</th>
+              `).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <!-- RESUMEN DE RESULTADOS Y ESCALA OFICIAL -->
+        <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:12px; margin-top:10px; page-break-inside:avoid;">
+          <div>
+            <table>${floorHead}${floorBody}</table>
+            <table>
+              <tr>
+                <td style="background:#0f294a; color:#fff; font-weight:800;">Porcentaje de cumplimiento</td>
+                <td style="font-size:14px; font-weight:900; text-align:center;">${m.pct.toFixed(2)}%</td>
+                <td style="background:${califColor}; color:#fff; font-weight:900; text-align:center;">${m.calificacion}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <table>
+              <thead><tr><th colspan="2" style="background:#0f294a; color:#fff;">Escala</th></tr></thead>
+              <tbody>
+                <tr style="background:#fee2e2; color:#991b1b; font-weight:700;"><td>Deficiente</td><td>0 a 70</td></tr>
+                <tr style="background:#fef3c7; color:#92400e; font-weight:700;"><td>Regular</td><td>&gt; 70 y &lt; 85</td></tr>
+                <tr style="background:#dbeafe; color:#1e40af; font-weight:700;"><td>Bueno</td><td>&ge; 85 y &le; 95</td></tr>
+                <tr style="background:#dcfce7; color:#166534; font-weight:700;"><td>Sobresaliente</td><td>&gt; 95</td></tr>
+              </tbody>
+            </table>
+
+            <table>
+              <thead><tr><th colspan="2" style="background:#0f294a; color:#fff;">Total de Hallazgos</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Crítica</strong></td><td style="text-align:center; font-weight:800;">${m.totalCrit} (${pctBar(m.totalCrit)}%)</td></tr>
+                <tr><td><strong>Mayor</strong></td><td style="text-align:center; font-weight:800;">${m.totalMay} (${pctBar(m.totalMay)}%)</td></tr>
+                <tr><td><strong>Menor</strong></td><td style="text-align:center; font-weight:800;">${m.totalMen} (${pctBar(m.totalMen)}%)</td></tr>
+                <tr><td><strong>Conforme</strong></td><td style="text-align:center; font-weight:800;">${m.totalConf} (${pctBar(m.totalConf)}%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        ${photosAnnexHtml}
+
+        <!-- BLOQUE DE FIRMAS -->
+        <div class="signatures-grid">
+          <div class="sig-line">
+            Verificadores de Inocuidad<br>
+            <span style="font-weight:400; font-size:10.5px;">${escapeHtml(rec.verificadores || "Firma y Nombre")}</span>
+          </div>
+          <div class="sig-line">
+            Supervisor / Responsable del Área (${escapeHtml(rec.area)})<br>
+            <span style="font-weight:400; font-size:10.5px;">${escapeHtml(rec.supervisor || "Firma y Nombre")}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.downloadDirectPDF = function() {
+      const el = document.getElementById("pdf-deliverable-sheet");
+      const areaSlug = (document.getElementById("f-area").value || "INSPECCION").replace(/\s+/g, "_");
+      const dateSlug = document.getElementById("f-fecha").value || "FECHA";
+      const isLandscape = currentPdfFloorCount > 2;
+      const opt = {
+        margin:       [7, 7, 7, 7],
+        filename:     `FO015-0709-INO_${areaSlug}_${dateSlug}.pdf`,
+        image:        { type: "jpeg", quality: 0.95 },
+        html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF:        { unit: "mm", format: "a4", orientation: isLandscape ? "landscape" : "portrait" },
+        pagebreak:    { mode: ["css", "legacy"] }
+      };
+      html2pdf().set(opt).from(el).save();
+    };
+
+    /* ==============================================================
+       8. DASHBOARD E HISTÓRICO DE INDICADORES (EJERCICIO 2026-2027)
+       ============================================================== */
+    function filterByFiscalYear(records, fyVal) {
+      if (fyVal === "ALL") return { filtered: records, startYear: 2026 };
+      const [y1, y2] = fyVal.split("-").map(Number);
+      const start = `${y1}-10-01`;
+      const end = `${y2}-09-30`;
+      return {
+        filtered: records.filter(r => r.fecha >= start && r.fecha <= end),
+        startYear: y1
+      };
+    }
+
+    function cellClassForScore(val) {
+      if (val === null || val === undefined) return "";
+      if (val > 95) return "cell-sob";
+      if (val >= 85) return "cell-bue";
+      if (val > 70) return "cell-reg";
+      return "cell-def";
+    }
+
+    function labelForScore(val) {
+      if (val === null || val === undefined) return "—";
+      if (val > 95) return "SOBRESALIENTE";
+      if (val >= 85) return "BUENO (PASA)";
+      if (val > 70) return "REGULAR (NO PASA)";
+      return "DEFICIENTE (NO PASA)";
+    }
+
+    window.renderDashboard = function() {
+      const fySelect = document.getElementById("dash-ejercicio").value;
+      const { filtered, startYear } = filterByFiscalYear(allInspections, fySelect);
+
+      const monthCols = FISCAL_MONTHS.map(fm => {
+        const yr = startYear + fm.offsetYear;
+        const ym = `${yr}-${String(fm.m).padStart(2, "0")}`;
+        return { ym, header: `${fm.label} ${yr}` };
+      });
+
+      const avgGlobal = filtered.length
+        ? Number((filtered.reduce((s, r) => s + r.metrics.pct, 0) / filtered.length).toFixed(2))
+        : null;
+
+      document.getElementById("kpi-global-pct").textContent = avgGlobal !== null ? `${avgGlobal.toFixed(2)}%` : "Sin datos";
+      document.getElementById("kpi-global-calif").textContent = avgGlobal !== null
+        ? `${labelForScore(avgGlobal)} | Meta: 85.0%`
+        : "Cargue una inspección para iniciar";
+
+      const distinctAreas = new Set(filtered.map(r => r.area));
+      document.getElementById("kpi-total-insp").textContent = filtered.length;
+      document.getElementById("kpi-areas-cov").textContent = `${distinctAreas.size} de 13 áreas evaluadas`;
+
+      const sumCrit = filtered.reduce((s, r) => s + r.metrics.totalCrit, 0);
+      const sumMay = filtered.reduce((s, r) => s + r.metrics.totalMay, 0);
+      const sumMen = filtered.reduce((s, r) => s + r.metrics.totalMen, 0);
+      document.getElementById("kpi-total-nc").textContent = sumCrit + sumMay + sumMen;
+      document.getElementById("kpi-nc-breakdown").textContent = `${sumCrit} Críticos | ${sumMay} Mayores | ${sumMen} Menores`;
+
+      const areaMonthMap = {};
+      AREAS_CATALOG.forEach(a => { areaMonthMap[a.name] = {}; });
+
+      filtered.forEach(r => {
+        const ym = r.fecha.slice(0, 7);
+        if (!areaMonthMap[r.area]) areaMonthMap[r.area] = {};
+        if (!areaMonthMap[r.area][ym]) areaMonthMap[r.area][ym] = [];
+        areaMonthMap[r.area][ym].push(r.metrics.pct);
+      });
+
+      let areasPassCount = 0;
+      AREAS_CATALOG.forEach(a => {
+        const recsArea = filtered.filter(r => r.area === a.name);
+        if (recsArea.length) {
+          const avgA = recsArea.reduce((s, r) => s + r.metrics.pct, 0) / recsArea.length;
+          if (avgA >= 85) areasPassCount++;
+        }
+      });
+      document.getElementById("kpi-areas-pass").textContent = `${areasPassCount} / ${distinctAreas.size || 0}`;
+
+      // TABLA 1: RESUMEN POR MACRO-ÁREA
+      let macroHtml = `<thead><tr>
+        <th>META</th><th>ÁREA</th>
+        ${monthCols.map(mc => `<th>${mc.header}</th>`).join("")}
+        <th>ACUMULADO</th><th>CALIFICACIÓN</th>
+      </tr></thead><tbody>`;
+
+      const macroChartLabels = [];
+      const macroChartValues = [];
+
+      SUMMARY_MACRO_ROWS.forEach(macroName => {
+        const rowRecs = filtered.filter(r => r.summaryRow === macroName);
+        const rowAvg = rowRecs.length
+          ? Number((rowRecs.reduce((s, r) => s + r.metrics.pct, 0) / rowRecs.length).toFixed(1))
+          : null;
+
+        macroChartLabels.push(macroName);
+        macroChartValues.push(rowAvg !== null ? rowAvg : 0);
+
+        macroHtml += `<tr>
+          <td>85%</td>
+          <td class="area-col">${macroName}</td>`;
+        monthCols.forEach(mc => {
+          const mRecs = rowRecs.filter(r => r.fecha.slice(0, 7) === mc.ym);
+          const val = mRecs.length
+            ? Number((mRecs.reduce((s, r) => s + r.metrics.pct, 0) / mRecs.length).toFixed(1))
+            : null;
+          macroHtml += `<td class="${cellClassForScore(val)}">${val !== null ? val.toFixed(1) + "%" : "—"}</td>`;
+        });
+        macroHtml += `<td class="${cellClassForScore(rowAvg)}">${rowAvg !== null ? rowAvg.toFixed(1) + "%" : "—"}</td>`;
+        macroHtml += `<td class="${cellClassForScore(rowAvg)}">${labelForScore(rowAvg)}</td></tr>`;
+      });
+
+      const monthlyTotals = monthCols.map(mc => {
+        const mRecs = filtered.filter(r => r.fecha.slice(0, 7) === mc.ym);
+        return mRecs.length
+          ? Number((mRecs.reduce((s, r) => s + r.metrics.pct, 0) / mRecs.length).toFixed(1))
+          : null;
+      });
+
+      macroHtml += `<tr style="background:#e2e8f0; font-weight:900;">
+        <td>85%</td>
+        <td class="area-col">TOTAL PLANTA</td>
+        ${monthlyTotals.map(v => `<td class="${cellClassForScore(v)}">${v !== null ? v.toFixed(1) + "%" : "—"}</td>`).join("")}
+        <td class="${cellClassForScore(avgGlobal)}">${avgGlobal !== null ? avgGlobal.toFixed(1) + "%" : "—"}</td>
+        <td class="${cellClassForScore(avgGlobal)}">${labelForScore(avgGlobal)}</td>
+      </tr></tbody>`;
+      document.getElementById("macro-hist-table").innerHTML = macroHtml;
+
+      // TABLA 2: MATRIZ DETALLADA 13 ÁREAS
+      let detHtml = `<thead><tr>
+        <th>AGRUPACIÓN</th><th>ÁREA DE INSPECCIÓN</th>
+        ${monthCols.map(mc => `<th>${mc.header}</th>`).join("")}
+        <th>ACUMULADO</th>
+      </tr></thead><tbody>`;
+
+      let idxA = 0;
+      while (idxA < AREAS_CATALOG.length) {
+        let span = 1;
+        while (idxA + span < AREAS_CATALOG.length && AREAS_CATALOG[idxA + span].group === AREAS_CATALOG[idxA].group) span++;
+        for (let k = 0; k < span; k++) {
+          const aObj = AREAS_CATALOG[idxA + k];
+          const recsA = filtered.filter(r => r.area === aObj.name);
+          const avgA = recsA.length
+            ? Number((recsA.reduce((s, r) => s + r.metrics.pct, 0) / recsA.length).toFixed(1))
+            : null;
+
+          detHtml += `<tr>`;
+          if (k === 0) {
+            detHtml += `<td rowspan="${span}" style="background:#f1f5f9; font-weight:800; vertical-align:middle;">${aObj.group}</td>`;
+          }
+          detHtml += `<td class="area-col">${aObj.name}</td>`;
+          monthCols.forEach(mc => {
+            const arr = (areaMonthMap[aObj.name] && areaMonthMap[aObj.name][mc.ym]) || [];
+            const v = arr.length ? Number((arr.reduce((x, y) => x + y, 0) / arr.length).toFixed(1)) : null;
+            detHtml += `<td class="${cellClassForScore(v)}">${v !== null ? v.toFixed(1) + "%" : "—"}</td>`;
+          });
+          detHtml += `<td class="${cellClassForScore(avgA)}">${avgA !== null ? avgA.toFixed(1) + "%" : "—"}</td></tr>`;
+        }
+        idxA += span;
+      }
+      detHtml += `</tbody>`;
+      document.getElementById("areas13-hist-table").innerHTML = detHtml;
+
+      renderDashboardCharts(monthCols, monthlyTotals, macroChartLabels, macroChartValues);
+    };
+
+    function renderDashboardCharts(monthCols, monthlyTotals, macroLabels, macroValues) {
+      const ctxLine = document.getElementById("trendLineChart");
+      const labelsLine = monthCols.map(m => m.header.slice(0, 3) + " " + m.header.slice(-2));
+      const metaLine = monthCols.map(() => 85);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(ctxLine, {
+        type: "line",
+        data: {
+          labels: labelsLine,
+          datasets: [
+            {
+              label: "% Cumplimiento Mensual",
+              data: monthlyTotals,
+              borderColor: "#1d63b8",
+              backgroundColor: "rgba(29,99,184,0.15)",
+              borderWidth: 3,
+              tension: 0.25,
+              spanGaps: true,
+              fill: true
+            },
+            {
+              label: "Meta Mínima (85%)",
+              data: metaLine,
+              borderColor: "#dc2626",
+              borderDash: [6, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 100 } }
+        }
+      });
+
+      const ctxBar = document.getElementById("macroBarChart");
+      if (macroChartInstance) macroChartInstance.destroy();
+      macroChartInstance = new Chart(ctxBar, {
+        type: "bar",
+        data: {
+          labels: macroLabels,
+          datasets: [{
+            label: "% Cumplimiento Acumulado",
+            data: macroValues,
+            backgroundColor: macroValues.map(v => v > 95 ? "#15803d" : (v >= 85 ? "#2563eb" : (v > 70 ? "#d97706" : "#94a3b8")))
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    /* ==============================================================
+       9. HISTORIAL GUARDADO: CONSULTA, REIMPRESIÓN PDF Y EDICIÓN
+       ============================================================== */
+    window.renderHistoryList = function() {
+      const areaFlt = document.getElementById("flt-area").value;
+      const califFlt = document.getElementById("flt-calif").value;
+      const q = document.getElementById("flt-search").value.toLowerCase().trim();
+
+      const sorted = [...allInspections].sort((a, b) => (b.fecha + b.updatedAt).localeCompare(a.fecha + a.updatedAt));
+      const rows = sorted.filter(r => {
+        if (areaFlt && r.area !== areaFlt) return false;
+        if (califFlt && r.metrics.calificacion !== califFlt) return false;
+        if (q) {
+          const hay = `${r.area} ${r.verificadores} ${r.supervisor} ${r.fecha}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("history-records-tbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:22px; color:var(--muted);">No hay inspecciones registradas con los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const m = r.metrics;
+        const cColor = getCalifColor(m.calificacion);
+        return `<tr>
+          <td style="font-weight:700; white-space:nowrap;">${r.fecha}</td>
+          <td style="text-align:center;">${escapeHtml(r.numEval)}</td>
+          <td style="font-weight:800; color:var(--navy);">${escapeHtml(r.area)}</td>
+          <td>${escapeHtml(r.macroGroup)}</td>
+          <td>${escapeHtml(r.verificadores || "—")}</td>
+          <td style="text-align:center; font-weight:900;">${m.pct.toFixed(2)}%</td>
+          <td style="text-align:center;"><span style="background:${cColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:700; font-size:11.5px;">${m.calificacion}</span></td>
+          <td style="text-align:center; font-weight:700;">${m.totalCrit} / ${m.totalMay} / ${m.totalMen}</td>
+          <td style="text-align:center;">${m.totalPhotos || 0}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-primary btn-sm" onclick="openRecordPDF('${r.id}')">PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="loadRecordToForm('${r.id}')">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="removeRecord('${r.id}')">&times;</button>
+          </td>
+        </tr>`;
+      }).join("");
+    };
+
+    async function ensureRecordPhotosHydrated(rec) {
+      // Compatibilidad automática si algún registro previo tenía P4 guardado
+      if (Array.isArray(rec.activeFloors)) {
+        rec.activeFloors = rec.activeFloors.map(f => f === "P4" ? "Azotea" : f);
+      }
+      if (rec.metrics && rec.metrics.floorStats && rec.metrics.floorStats.P4 && !rec.metrics.floorStats.Azotea) {
+        rec.metrics.floorStats.Azotea = rec.metrics.floorStats.P4;
+      }
+
+      for (let i = 1; i <= 46; i++) {
+        if (!rec.evalState[i]) rec.evalState[i] = {};
+        if (rec.evalState[i].P4 && !rec.evalState[i].Azotea) {
+          rec.evalState[i].Azotea = rec.evalState[i].P4;
+        }
+      }
+
+      if (firestoreDb && rec.hasSubPhotos) {
+        let missingAny = false;
+        for (let i = 1; i <= 46; i++) {
+          (rec.activeFloors || ["P1"]).forEach(fl => {
+            const cell = rec.evalState[i] && rec.evalState[i][fl];
+            if (cell && cell.photoCount > 0 && (!cell.photos || cell.photos.length < cell.photoCount)) {
+              missingAny = true;
+            }
+          });
+        }
+        if (missingAny) {
+          const snap = await getDocs(collection(firestoreDb, "fo015_inspecciones", rec.id, "evidencias"));
+          snap.forEach(d => {
+            const ch = d.data();
+            const flKey = ch.floor === "P4" ? "Azotea" : ch.floor;
+            if (!rec.evalState[ch.item][flKey]) rec.evalState[ch.item][flKey] = { clasif: "No Aplica", obs: "", photos: [] };
+            if (!rec.evalState[ch.item][flKey].photos) rec.evalState[ch.item][flKey].photos = [];
+            rec.evalState[ch.item][flKey].photos[ch.idx] = ch.b64;
+          });
+        }
+      }
+
+      // Normalizar arreglos de fotos en los 4 niveles (P1, P2, P3, Azotea)
+      for (let i = 1; i <= 46; i++) {
+        FLOOR_ORDER.forEach(fl => {
+          if (!rec.evalState[i]) rec.evalState[i] = {};
+          if (!rec.evalState[i][fl]) rec.evalState[i][fl] = { clasif: "No Aplica", obs: "", photos: [] };
+          if (!rec.evalState[i][fl].photos) rec.evalState[i][fl].photos = [];
+        });
+      }
+      return rec;
+    }
+
+    window.openRecordPDF = async function(id) {
+      const found = allInspections.find(r => r.id === id);
+      if (!found) return;
+      const hydrated = await ensureRecordPhotosHydrated(found);
+      renderPDFSheet(hydrated);
+      switchTab("pdf");
+    };
+
+    window.loadRecordToForm = async function(id) {
+      const found = allInspections.find(r => r.id === id);
+      if (!found) return;
+      const rec = await ensureRecordPhotosHydrated(found);
+
+      document.getElementById("editing-id").value = rec.id;
+      document.getElementById("f-planta").value = rec.planta;
+      document.getElementById("f-direccion").value = rec.direccion;
+      document.getElementById("f-area").value = rec.area;
+      document.getElementById("f-fecha").value = rec.fecha;
+      document.getElementById("f-verificadores").value = rec.verificadores || "";
+      document.getElementById("f-supervisor").value = rec.supervisor || "";
+      document.getElementById("f-num-eval").value = rec.numEval || "1";
+      onAreaChange();
+
+      activeFloors = [...(rec.activeFloors || ["P1"])].sort((a, b) => FLOOR_ORDER.indexOf(a) - FLOOR_ORDER.indexOf(b));
+      ["P2", "P3", "Azotea"].forEach(fl => {
+        document.getElementById(`chk-${fl}`).checked = activeFloors.includes(fl);
+      });
+      currentEvalState = JSON.parse(JSON.stringify(rec.evalState));
+      renderChecklistTable();
+      switchTab("form");
+    };
+
+    window.removeRecord = async function(id) {
+      if (!confirm("¿Desea eliminar permanentemente esta inspección del historial?")) return;
+      await deleteLocalInspection(id);
+      if (firestoreDb) {
+        try { await deleteDoc(doc(firestoreDb, "fo015_inspecciones", id)); } catch (e) { console.error(e); }
+      }
+      await refreshDataMemory();
+    };
+
+    /* ==============================================================
+       10. CONEXIÓN FIREBASE CLOUD Y RESPALDO / EXPORTACIÓN
+       ============================================================== */
+    async function startFirebaseSync(cfgObj) {
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfgObj);
+        firestoreDb = getFirestore(app);
+        localStorage.setItem("fo015_firebase_cfg", JSON.stringify(cfgObj));
+
+        document.getElementById("cloud-dot").classList.add("online");
+        document.getElementById("cloud-status-txt").textContent = `Nube Activa (${cfgObj.projectId})`;
+
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        unsubscribeSnapshot = onSnapshot(collection(firestoreDb, "fo015_inspecciones"), async (snap) => {
+          const cloudRecords = [];
+          snap.forEach(d => cloudRecords.push(d.data()));
+
+          const localRecs = await loadAllLocalInspections();
+          const cloudIds = new Set(cloudRecords.map(r => r.id));
+
+          for (const lr of localRecs) {
+            if (!cloudIds.has(lr.id)) {
+              cloudRecords.push(lr);
+            } else {
+              const idx = cloudRecords.findIndex(c => c.id === lr.id);
+              if (idx >= 0 && lr.evalState) {
+                cloudRecords[idx].evalState = lr.evalState;
+              }
+            }
+          }
+
+          allInspections = cloudRecords;
+          updateCountersAndViews();
+        });
+      } catch (err) {
+        alert("No se pudo conectar a Firebase con la configuración suministrada: " + err.message);
+      }
+    }
+
+    window.connectFirebaseFromInput = async function() {
+      const raw = document.getElementById("firebase-config-input").value.trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^[^{]*=/, "").replace(/;$/, "").trim();
+        const cfg = JSON.parse(cleaned);
+        await startFirebaseSync(cfg);
+        closeModals();
+      } catch (e) {
+        alert("Asegúrese de pegar un JSON válido con comillas dobles en las claves (apiKey, projectId, etc.).");
+      }
+    };
+
+    window.copyShareableCloudLink = function() {
+      const saved = localStorage.getItem("fo015_firebase_cfg") || document.getElementById("firebase-config-input").value.trim();
+      if (!saved) {
+        alert("Primero conecte o pegue su configuración de Firebase.");
+        return;
+      }
+      const b64 = btoa(unescape(encodeURIComponent(saved)));
+      const url = `${window.location.origin}${window.location.pathname}?cloud=${encodeURIComponent(b64)}`;
+      navigator.clipboard.writeText(url);
+      alert("Enlace copiado al portapapeles. Cualquier persona que abra este enlace quedará conectada automáticamente al historial e indicadores en tiempo real.");
+    };
+
+    window.disconnectFirebase = function() {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      firestoreDb = null;
+      localStorage.removeItem("fo015_firebase_cfg");
+      document.getElementById("cloud-dot").classList.remove("online");
+      document.getElementById("cloud-status-txt").textContent = "Modo Local (Configurar Nube)";
+      closeModals();
+    };
+
+    window.exportBackupJSON = function() {
+      const blob = new Blob([JSON.stringify(allInspections, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Respaldo_Inspecciones_FO015_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    };
+
+    window.importBackupJSON = async function(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      try {
+        const arr = JSON.parse(text);
+        if (!Array.isArray(arr)) throw new Error("Formato inválido");
+        for (const r of arr) {
+          await persistInspectionEverywhere(r);
+        }
+        alert(`Se importaron ${arr.length} inspecciones correctamente.`);
+      } catch (err) {
+        alert("Error al importar archivo JSON: " + err.message);
+      }
+      ev.target.value = "";
+    };
+
+    window.exportHistoricalCSV = function() {
+      const fySelect = document.getElementById("dash-ejercicio").value;
+      const { filtered, startYear } = filterByFiscalYear(allInspections, fySelect);
+      const monthCols = FISCAL_MONTHS.map(fm => {
+        const yr = startYear + fm.offsetYear;
+        return { ym: `${yr}-${String(fm.m).padStart(2, "0")}`, header: `${fm.label} ${yr}` };
+      });
+
+      let csv = "\uFEFFAgrupación;Área de Inspección;" + monthCols.map(m => m.header).join(";") + ";Acumulado\n";
+      AREAS_CATALOG.forEach(a => {
+        const recsA = filtered.filter(r => r.area === a.name);
+        const avgA = recsA.length ? (recsA.reduce((s, r) => s + r.metrics.pct, 0) / recsA.length).toFixed(2) + "%" : "";
+        const monthVals = monthCols.map(mc => {
+          const mRecs = recsA.filter(r => r.fecha.slice(0, 7) === mc.ym);
+          return mRecs.length ? (mRecs.reduce((s, r) => s + r.metrics.pct, 0) / mRecs.length).toFixed(2) + "%" : "";
+        });
+        csv += `${a.group};${a.name};${monthVals.join(";")};${avgA}\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Historico_Inspecciones_APC_${fySelect}.csv`;
+      link.click();
+    };
+
+    /* ==============================================================
+       11. NAVEGACIÓN, UTILIDADES Y ARRANQUE INICIAL
+       ============================================================== */
+    window.switchTab = function(tabName) {
+      ["form", "pdf", "dashboard", "history"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("active", t === tabName);
+        document.getElementById(`tabbtn-${t}`).classList.toggle("active", t === tabName);
+      });
+      document.getElementById("live-bar").style.display = tabName === "form" ? "flex" : "none";
+
+      if (tabName === "pdf") {
+        const area = document.getElementById("f-area").value || "ÁREA PENDIENTE POR SELECCIONAR";
+        const previewRec = {
+          id: document.getElementById("editing-id").value || "PREVIEW",
+          codigo: "FO015-0709-INO",
+          version: "2",
+          fechaActualizacionDoc: "21/10/2026",
+          planta: document.getElementById("f-planta").value,
+          direccion: document.getElementById("f-direccion").value,
+          area,
+          macroGroup: (AREAS_CATALOG.find(a => a.name === area) || { group: "—" }).group,
+          fecha: document.getElementById("f-fecha").value || new Date().toISOString().slice(0, 10),
+          verificadores: document.getElementById("f-verificadores").value,
+          supervisor: document.getElementById("f-supervisor").value,
+          numEval: document.getElementById("f-num-eval").value,
+          activeFloors: [...activeFloors],
+          evalState: currentEvalState,
+          metrics: computeMetrics(currentEvalState, activeFloors)
+        };
+        if (!document.getElementById("pdf-deliverable-sheet").innerHTML.trim()) {
+          renderPDFSheet(previewRec);
+        }
+      }
+      if (tabName === "dashboard") renderDashboard();
+      if (tabName === "history") renderHistoryList();
+    };
+
+    window.openCloudModal = function() {
+      const saved = localStorage.getItem("fo015_firebase_cfg");
+      if (saved) document.getElementById("firebase-config-input").value = saved;
+      document.getElementById("modal-cloud").classList.add("open");
+    };
+    window.openCriteriaModal = () => document.getElementById("modal-criteria").classList.add("open");
+    window.openImageZoom = (src) => {
+      document.getElementById("modal-img-preview").src = src;
+      document.getElementById("modal-img").classList.add("open");
+    };
+    window.closeModals = () => {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function refreshDataMemory() {
+      if (!firestoreDb) {
+        allInspections = await loadAllLocalInspections();
+      }
+      updateCountersAndViews();
+    }
+
+    function updateCountersAndViews() {
+      document.getElementById("nav-count").textContent = allInspections.length;
+      if (document.getElementById("view-dashboard").classList.contains("active")) renderDashboard();
+      if (document.getElementById("view-history").classList.contains("active")) renderHistoryList();
+    }
+
+    // Inicialización al abrir la página
+    (async function initApp() {
+      const fltArea = document.getElementById("flt-area");
+      AREAS_CATALOG.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a.name;
+        opt.textContent = `${a.name} (${a.group})`;
+        fltArea.appendChild(opt);
+      });
+
+      document.getElementById("f-fecha").value = new Date().toISOString().slice(0, 10);
+      initBlankState();
+      renderChecklistTable();
+      await refreshDataMemory();
+      document.getElementById("f-num-eval").value = String(allInspections.length + 1);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("cloud")) {
+        try {
+          const decoded = decodeURIComponent(escape(atob(params.get("cloud"))));
+          await startFirebaseSync(JSON.parse(decoded));
+        } catch (e) { console.error("Parámetro cloud inválido:", e); }
+      } else if (localStorage.getItem("fo015_firebase_cfg")) {
+        try {
+          await startFirebaseSync(JSON.parse(localStorage.getItem("fo015_firebase_cfg")));
+        } catch (e) { console.error(e); }
+      }
+    })();
+  </script>
+</body>
+</html>
